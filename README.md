@@ -1,6 +1,6 @@
 # Cascaio
 
-MVP de controle financeiro pessoal (Atividade Extensionista II — UNINTER), organizado em monorepo com `api` (NestJS + Prisma + PostgreSQL) e `web` (React + Vite).
+Site de controle financeiro pessoal para a Atividade Extensionista II da UNINTER, organizado em monorepo com `api` (NestJS + Prisma + PostgreSQL) e `web` (React + Vite).
 
 ## Estrutura
 

@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: cascaio_db
+    ports: 
+      - "${POSTGRES_PORT:?}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    volumes:
+      - cascaio_db_data:/var/lib/postgresql/data
+
+volumes:
+  cascaio_db_data:

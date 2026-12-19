@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TipoGanho {
+  SALARIO
+  RENDA_EXTRA
+  OUTROS
+}
+
+enum ClassificacaoGasto {
+  ESSENCIAL
+  NAO_ESSENCIAL
+  RESERVA
+}
+
+model Usuario {
+  id               Int               @id @default(autoincrement())
+  nome             String            @db.VarChar(255)
+  email            String            @unique @db.VarChar(255)
+  senha            String
+  createdAt        DateTime          @default(now()) @map("created_at")
+  gastos           Gasto[]
+  ganhos           Ganho[]
+  estabelecimentos Estabelecimento[]
+
+  @@map("usuarios")
+}
+
+model TipoGasto {
+  id        Int      @id @default(autoincrement())
+  nome      String   @unique @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  gastos    Gasto[]
+
+  @@map("tipos_gastos")
+}
+
+model Estabelecimento {
+  id        Int      @id @default(autoincrement())
+  nome      String   @db.VarChar(255)
+  idUsuario Int      @map("id_usuario")
+  createdAt DateTime @default(now()) @map("created_at")
+  gastos    Gasto[]
+  ganhos    Ganho[]
+
+  usuario Usuario @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
+
+  @@map("estabelecimentos")
+}
+
+model Ganho {
+  id                Int       @id @default(autoincrement())
+  descricao         String?   @db.VarChar(255)
+  valor             Decimal   @db.Decimal(10, 2)
+  data              DateTime
+  tipoGanho         TipoGanho
+  createdAt         DateTime  @default(now()) @map("created_at")
+  idEstabelecimento Int?      @map("id_estabelecimento")
+  idUsuario         Int       @map("id_usuario")
+
+  usuario         Usuario          @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
+  estabelecimento Estabelecimento? @relation(fields: [idEstabelecimento], references: [id], onDelete: SetNull)
+
+  @@map("ganhos")
+}
+
+model Gasto {
+  id                 Int                @id @default(autoincrement())
+  descricao          String?            @db.VarChar(255)
+  valor              Decimal            @db.Decimal(10, 2)
+  data               DateTime
+  classificacao      ClassificacaoGasto
+  quantidadeParcelas Int?               @map("quantidade_parcelas")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  idUsuario          Int                @map("id_usuario")
+  idTipoGasto        Int                @map("id_tipo_gasto")
+  idEstabelecimento  Int?               @map("id_estabelecimento")
+
+  usuario         Usuario          @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
+  tipoGasto       TipoGasto        @relation(fields: [idTipoGasto], references: [id], onDelete: Restrict)
+  estabelecimento Estabelecimento? @relation(fields: [idEstabelecimento], references: [id], onDelete: SetNull)
+
+  @@map("gastos")
+}

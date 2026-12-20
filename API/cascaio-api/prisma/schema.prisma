@@ -19,11 +19,17 @@ enum ClassificacaoGasto {
   RESERVA
 }
 
+enum PapelUsuario {
+  ADMIN
+  USUARIO
+}
+
 model Usuario {
   id               Int               @id @default(autoincrement())
   nome             String            @db.VarChar(255)
   email            String            @unique @db.VarChar(255)
   senha            String
+  papel            PapelUsuario      @default(USUARIO)
   createdAt        DateTime          @default(now()) @map("created_at")
   gastos           Gasto[]
   ganhos           Ganho[]

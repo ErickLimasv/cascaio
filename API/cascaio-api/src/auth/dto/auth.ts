@@ -1,1 +1,43 @@
-export class AuthDTO {}
+import { PapelUsuario } from '@prisma/client';
+import { Transform } from 'class-transformer';
+import { IsEmail, IsString, IsNotEmpty, Length, IsStrongPassword } from "class-validator";
+
+export class SignInDTO {
+    @Transform(({value}) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+    @IsEmail({}, {message: "Digite um email válido."})
+    @IsNotEmpty({message: "O email é um campo obrigatório."})
+    @Length(5, 255, {message: "O Email deve ter mais de 5 caracteres."})
+    email: string;
+
+    @Transform(({value}) => (typeof value === 'string' ? value.trim() : value))
+    @IsString({message: "Digite uma senha válida."})
+    @IsNotEmpty({message: "A senha é um campo obrigatório."})
+    @IsStrongPassword(
+        {
+            minLength: 8,
+            minLowercase: 1,
+            minUppercase: 1,
+            minNumbers: 1,
+            minSymbols: 1,
+        },
+        {
+            message: "A senha deve conter letras maiúsculas, minúsculas, números e caractere especial."
+        }
+    )
+    senha: string;
+}
+
+export class SignUpDTO extends SignInDTO {
+    @Transform(({value}) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+    @IsString({message: "Digite um nome válido."})
+    @Length(3, 150, {message: "O nome deve ter entre 3 e 150 caracteres."})
+    @IsNotEmpty({message: "O nome é um campo obrigatório."})
+    nome: string;
+}
+
+export interface UserDTO {
+    id: number;
+    nome: string;
+    email: string;
+    papel: PapelUsuario
+}

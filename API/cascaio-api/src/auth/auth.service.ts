@@ -20,9 +20,7 @@ export class AuthService {
 
         data.senha = await bcrypt.hash(data.senha, 10);
 
-        await this.prismaService.usuario.create({
-            data: data
-        });
+        await this.prismaService.usuario.create({data});
     }
 
     async signIn(data: SignInDTO) {

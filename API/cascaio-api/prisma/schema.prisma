@@ -57,6 +57,7 @@ model Estabelecimento {
 
   usuario Usuario @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
 
+  @@unique([idUsuario, nome])
   @@map("estabelecimentos")
 }
 

@@ -1,6 +1,6 @@
 import { Controller, Post, Body, Get, HttpStatus, HttpCode, UseGuards, Req, Delete, Param } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
-import { SignInDTO, SignUpDTO, UserDTO } from './dto/auth.js';
+import { SignInDTO, SignUpDTO, AuthenticatedRequest } from './dto/auth.js';
 import { AuthGuard } from './auth.guard.js';
 import { AdminGuard } from './admin.guard.js';
 
@@ -10,7 +10,7 @@ export class AuthController {
 
     @UseGuards(AuthGuard)
     @Get("user")
-    async getUser(@Req() request: {user: UserDTO}) {
+    async getUser(@Req() request: AuthenticatedRequest) {
         return request['user'];
     }
 

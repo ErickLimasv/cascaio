@@ -35,9 +35,11 @@ export class SignUpDTO extends SignInDTO {
     nome: string;
 }
 
-export interface UserDTO {
-    id: number;
-    nome: string;
-    email: string;
-    papel: PapelUsuario
+export class AuthenticatedRequest {
+    user: {
+        id: number;
+        nome: string;
+        email: string;
+        papel: PapelUsuario
+    }
 }

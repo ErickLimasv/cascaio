@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import type { Request } from 'express';
-import { UserDTO } from "./dto/auth.js";
+import { AuthenticatedRequest } from "./dto/auth.js";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -17,7 +17,7 @@ export class AuthGuard implements CanActivate {
         }
 
         try {
-            const payload = await this.jwtService.verifyAsync<UserDTO>(token, {
+            const payload = await this.jwtService.verifyAsync<AuthenticatedRequest>(token, {
                secret: process.env.JWT_SECRET 
             });
 

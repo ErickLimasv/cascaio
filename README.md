@@ -4,17 +4,16 @@ Site de controle financeiro pessoal para a Atividade Extensionista II da UNINTER
 
 ## Estrutura
 
-- `api/` — API NestJS, `schema.prisma` e `seed.ts`
+- `api/` — API NestJS, `schema.prisma` e `docker-compose.yml`
 - `web/` — Front-end React + Vite
-- `docker-compose.yml` — PostgreSQL local na porta `2222`
 
 ## Como rodar
 
-1. Suba o banco:
+1. Configure o seu `.env` em `API/cascaio-api` com base no `.env.example`.
+2. Suba o banco:
    ```bash
    docker compose up -d
    ```
-2. Configure o `.env` em `api/` com a `DATABASE_URL` apontando para `localhost:2222` (sem caracteres especiais sem encoding na senha).
 3. Em `api/`, rode:
    ```bash
    npm install

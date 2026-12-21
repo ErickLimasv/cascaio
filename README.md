@@ -4,24 +4,24 @@ Site de controle financeiro pessoal para a Atividade Extensionista II da UNINTER
 
 ## Estrutura
 
-- `api/` — API NestJS, `schema.prisma` e `docker-compose.yml`
-- `web/` — Front-end React + Vite
+- `cascaio-api/` — API NestJS, `schema.prisma` e `docker-compose.yml`
+- `cascaio/` — Front-end React + Vite
 
 ## Como rodar
 
-1. Configure o seu `.env` em `API/cascaio-api` com base no `.env.example`.
+1. Configure o seu `.env` em `cascaio-api/` com base no `.env.example`.
 2. Suba o banco:
    ```bash
    docker compose up -d
    ```
-3. Em `API/cascaio-api`, rode:
+3. Em `cascaio-api/`, rode:
    ```bash
    npm install
    npx prisma migrate dev --name init
    npx prisma db seed
    npm run start:dev
    ```
-4. Em `WEB/cascaio`, rode:
+4. Em `cascaio/`, rode:
    ```bash
    npm install
    npm run dev

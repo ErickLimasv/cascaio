@@ -19,10 +19,15 @@ Site de controle financeiro pessoal para a Atividade Extensionista II da UNINTER
    npm install
    npx prisma migrate dev --name init
    npx prisma db seed
-   npm run start:dev
    ```
 4. Em `cascaio/`, rode:
    ```bash
    npm install
-   npm run dev
+   ```
+5. Na pasta raiz, rode:
+   ```bash
+   npm run api:dev
+   ```
+   ```bash
+   npm run web:dev
    ```

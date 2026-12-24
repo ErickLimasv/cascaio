@@ -1,0 +1,8 @@
+{
+  "name": "cascaio-workspace",
+  "private": true,
+  "scripts": {
+    "api:dev": "npm --prefix cascaio-api run start:dev",
+    "web:dev": "npm --prefix cascaio run dev"
+  }
+}

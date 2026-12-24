@@ -7,7 +7,7 @@ import { AuthenticatedRequest } from '../auth/dto/auth.js';
 @UseGuards(AuthGuard)
 @Controller('establishments')
 export class EstablishmentsController {
-    constructor(private readonly establishmentsService: EstablishmentsService) {}
+    constructor(private readonly establishmentsService: EstablishmentsService) { }
 
     @Get()
     async get(
@@ -38,7 +38,7 @@ export class EstablishmentsController {
     }
 
     @Delete(":id")
-     @HttpCode(HttpStatus.OK)
+    @HttpCode(HttpStatus.OK)
     async delete(
         @Param('id') id: number,
         @Req() req: AuthenticatedRequest

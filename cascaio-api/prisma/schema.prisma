@@ -81,7 +81,7 @@ model Gasto {
   id                 Int                @id @default(autoincrement())
   descricao          String?            @db.VarChar(255)
   valor              Decimal            @db.Decimal(10, 2)
-  data               DateTime
+  data               DateTime           @db.Date
   classificacao      ClassificacaoGasto
   quantidadeParcelas Int?               @map("quantidade_parcelas")
   createdAt          DateTime           @default(now()) @map("created_at")

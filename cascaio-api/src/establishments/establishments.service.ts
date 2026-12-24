@@ -66,9 +66,7 @@ export class EstablishmentsService {
             select: {id: true, idUsuario: true, nome: true}
         })
 
-        if (establishmentAlredyExists) {
-            throw new ConflictException(mensagem)
-        }
+        if (establishmentAlredyExists) throw new ConflictException(mensagem)
     }
 
     private async establishmentOwner(id: number, idUsuario: number, mensagem: string) {
@@ -80,8 +78,6 @@ export class EstablishmentsService {
             select: {id: true}
         })
 
-        if (!establishmentOwner) {
-            throw new ForbiddenException(mensagem)
-        }
+        if (!establishmentOwner) throw new ForbiddenException(mensagem)
     }
 }

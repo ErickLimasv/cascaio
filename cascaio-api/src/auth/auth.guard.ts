@@ -12,9 +12,7 @@ export class AuthGuard implements CanActivate {
 
         const token = this.extractToken(request);
 
-        if (!token) {
-            throw new UnauthorizedException("Token de autenticação não encontrado.");
-        }
+        if (!token) throw new UnauthorizedException("Token de autenticação não encontrado.")
 
         try {
             const payload = await this.jwtService.verifyAsync<AuthenticatedRequest>(token, {

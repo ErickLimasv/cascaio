@@ -1,14 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { EstablishmentsService } from './establishments.service.js';
 import { EstablishmentDTO } from './dto/establishments.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { AuthenticatedRequest } from '../auth/dto/auth.js';
 
+@UseGuards(AuthGuard)
 @Controller('establishments')
 export class EstablishmentsController {
     constructor(private readonly establishmentsService: EstablishmentsService) {}
 
-    @UseGuards(AuthGuard)
     @Get()
     async get(
         @Req() req: AuthenticatedRequest
@@ -17,7 +17,6 @@ export class EstablishmentsController {
         return await this.establishmentsService.get(idUsuario);
     }
 
-    @UseGuards(AuthGuard)
     @Post()
     async create(
         @Req() req: AuthenticatedRequest,
@@ -27,8 +26,8 @@ export class EstablishmentsController {
         await this.establishmentsService.create(idUsuario, body);
     }
 
-    @UseGuards(AuthGuard)
     @Patch(":id")
+    @HttpCode(HttpStatus.OK)
     async update(
         @Param('id') id: number,
         @Req() req: AuthenticatedRequest,
@@ -38,8 +37,8 @@ export class EstablishmentsController {
         await this.establishmentsService.update(id, idUsuario, body);
     }
 
-    @UseGuards(AuthGuard)
     @Delete(":id")
+     @HttpCode(HttpStatus.OK)
     async delete(
         @Param('id') id: number,
         @Req() req: AuthenticatedRequest

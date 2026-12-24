@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "gastos" ALTER COLUMN "data" SET DATA TYPE DATE;

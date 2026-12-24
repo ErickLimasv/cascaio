@@ -9,14 +9,7 @@ export class AuthService {
     constructor(private prismaService: PrismaService, private jwtService: JwtService) {}
 
     async signUp(data: SignUpDTO) {
-        const emailAlreadyExists = await this.prismaService.usuario.findUnique({
-            where: { email: data.email },
-            select: {email: true}
-        });
-
-        if (emailAlreadyExists) {
-            throw new ConflictException("O Email digitado já está cadastrado.");
-        }
+        this.EmailAlreadyExists(data.email);
 
         data.senha = await bcrypt.hash(data.senha, 10);
 
@@ -35,15 +28,11 @@ export class AuthService {
             }
         });
 
-        if (!user) {
-            throw new UnauthorizedException("Email ou senha inválidos.");
-        }
+        if (!user) throw new UnauthorizedException("Email ou senha inválidos.")
         
         const passwordsMatch = await bcrypt.compare(data.senha, user.senha);
 
-        if (!passwordsMatch) {
-            throw new UnauthorizedException("Email ou senha inválidos.");
-        }
+        if (!passwordsMatch) throw new UnauthorizedException("Email ou senha inválidos.")
 
         const acessToken = await this.jwtService.signAsync({
             id: user.id,
@@ -55,31 +44,25 @@ export class AuthService {
         return { acessToken };
     }
 
-    async getUserByEmail(email: string) {
-        const user = await this.prismaService.usuario.findUnique({
-            where: { email: email },
-            select: {
-                id: true,
-                nome: true,
-                email: true,
-            }
-        });
-        
-        return user;
-    }
-
-    async deleteUser(id: number) {
+    async delete(id: number) {
         const user = await this.prismaService.usuario.findUnique({
             where: { id: id },
             select: { id: true }
         });
 
-        if (!user) {
-            throw new NotFoundException("Usuário não encontrado.");
-        }
+        if (!user) throw new NotFoundException("Usuário não encontrado.")
 
         await this.prismaService.usuario.delete({
             where: { id: id }
         });
+    }
+
+    private async EmailAlreadyExists(email: string) {
+        const emailAlreadyExists = await this.prismaService.usuario.findUnique({
+            where: { email },
+            select: { email: true }
+        });
+
+        if (emailAlreadyExists) throw new ConflictException("O Email digitado já está cadastrado.")
     }
 }

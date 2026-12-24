@@ -10,6 +10,8 @@ const tiposGasto = [
 	"Saúde",
 	"Lazer",
 	"Educação",
+    "Casa e Utilidades",
+    "Eletrônicos / Tecnologia",
 	"Assinaturas",
 	"Vestuário",
     "Reserva",

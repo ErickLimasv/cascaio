@@ -1,9 +1,9 @@
-import { PapelUsuario, PrismaClient } from "@prisma/client";
+import { PrismaClient, UserRole } from "@prisma/client";
 import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
-const tiposGasto = [
+const expensesTypes = [
     "Alimentação",
 	"Transporte",
 	"Moradia",
@@ -19,7 +19,7 @@ const tiposGasto = [
 ]
 
 async function main() {
-    await addTiposGastos();
+    await addExpensesType();
     await addAdmin();
 
     console.log("Seed finalizado com sucesso!");
@@ -27,30 +27,30 @@ async function main() {
 
 async function addAdmin() {
     const email = process.env.ADMIN_EMAIL;
-    const senha = process.env.ADMIN_SENHA;
+    const password = process.env.ADMIN_SENHA;
 
-    if (!email || !senha) return;
+    if (!email || !password) return;
 
-    const senhaHash = await bcrypt.hash(senha, 10);
+    const passwordHash = await bcrypt.hash(password, 10);
 
-    await prisma.usuario.upsert({
+    await prisma.user.upsert({
         where: {email: email.trim().toLowerCase()},
         update: {},
         create: {
-            nome: "CASCAIO",
+            name: "CASCAIO",
             email: email.trim().toLowerCase(),
-            senha: senhaHash,
-            papel: PapelUsuario.ADMIN
+            password: passwordHash,
+            role: UserRole.ADMIN
         }
     })
 }
 
-async function addTiposGastos() {
-    for (const nome of tiposGasto) {
-        await prisma.tipoGasto.upsert({
-            where: {nome},
+async function addExpensesType() {
+    for (const name of expensesTypes) {
+        await prisma.expenseType.upsert({
+            where: {name},
             update: {},
-            create: {nome}
+            create: {name}
         })
     }
 }

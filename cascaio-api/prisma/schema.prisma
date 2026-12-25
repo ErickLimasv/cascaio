@@ -7,91 +7,94 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum TipoGanho {
-  SALARIO
-  RENDA_EXTRA
-  OUTROS
+enum IncomeType {
+  SALARY
+  EXTRA_INCOME
+  OTHER
 }
 
-enum ClassificacaoGasto {
-  ESSENCIAL
-  NAO_ESSENCIAL
-  RESERVA
+enum ExpenseClassification {
+  ESSENTIAL
+  NON_ESSENTIAL
+  RESERVE
 }
 
-enum PapelUsuario {
+enum UserRole {
   ADMIN
-  USUARIO
+  USER
 }
 
-model Usuario {
-  id               Int               @id @default(autoincrement())
-  nome             String            @db.VarChar(255)
-  email            String            @unique @db.VarChar(255)
-  senha            String
-  papel            PapelUsuario      @default(USUARIO)
-  createdAt        DateTime          @default(now()) @map("created_at")
-  gastos           Gasto[]
-  ganhos           Ganho[]
-  estabelecimentos Estabelecimento[]
-
-  @@map("usuarios")
-}
-
-model TipoGasto {
+model User {
   id        Int      @id @default(autoincrement())
-  nome      String   @unique @db.VarChar(255)
+  name      String   @db.VarChar(255)
+  email     String   @unique @db.VarChar(255)
+  password  String
+  role      UserRole @default(USER)
   createdAt DateTime @default(now()) @map("created_at")
-  gastos    Gasto[]
 
-  @@map("tipos_gastos")
+  expenses       Expense[]
+  incomes        Income[]
+  establishments Establishment[]
+
+  @@map("users")
 }
 
-model Estabelecimento {
+model ExpenseType {
   id        Int      @id @default(autoincrement())
-  nome      String   @db.VarChar(255)
-  idUsuario Int      @map("id_usuario")
+  name      String   @unique @db.VarChar(255)
   createdAt DateTime @default(now()) @map("created_at")
-  gastos    Gasto[]
-  ganhos    Ganho[]
 
-  usuario Usuario @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
+  expenses Expense[]
 
-  @@unique([idUsuario, nome])
-  @@map("estabelecimentos")
+  @@map("expense_types")
 }
 
-model Ganho {
-  id                Int       @id @default(autoincrement())
-  descricao         String?   @db.VarChar(255)
-  valor             Decimal   @db.Decimal(10, 2)
-  data              DateTime
-  tipoGanho         TipoGanho
-  createdAt         DateTime  @default(now()) @map("created_at")
-  idEstabelecimento Int?      @map("id_estabelecimento")
-  idUsuario         Int       @map("id_usuario")
+model Establishment {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(255)
+  userId    Int      @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
 
-  usuario         Usuario          @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
-  estabelecimento Estabelecimento? @relation(fields: [idEstabelecimento], references: [id], onDelete: SetNull)
+  expenses Expense[]
+  incomes  Income[]
 
-  @@map("ganhos")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@map("establishments")
 }
 
-model Gasto {
-  id                 Int                @id @default(autoincrement())
-  descricao          String?            @db.VarChar(255)
-  valor              Decimal            @db.Decimal(10, 2)
-  data               DateTime           @db.Date
-  classificacao      ClassificacaoGasto
-  quantidadeParcelas Int?               @map("quantidade_parcelas")
-  createdAt          DateTime           @default(now()) @map("created_at")
-  idUsuario          Int                @map("id_usuario")
-  idTipoGasto        Int                @map("id_tipo_gasto")
-  idEstabelecimento  Int?               @map("id_estabelecimento")
+model Income {
+  id              Int        @id @default(autoincrement())
+  description     String?    @db.VarChar(255)
+  amount          Decimal    @db.Decimal(10, 2)
+  date            DateTime   @db.Date
+  incomeType      IncomeType @map("income_type")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  establishmentId Int?       @map("establishment_id")
+  userId          Int        @map("user_id")
 
-  usuario         Usuario          @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
-  tipoGasto       TipoGasto        @relation(fields: [idTipoGasto], references: [id], onDelete: Restrict)
-  estabelecimento Estabelecimento? @relation(fields: [idEstabelecimento], references: [id], onDelete: SetNull)
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  establishment Establishment? @relation(fields: [establishmentId], references: [id], onDelete: SetNull)
 
-  @@map("gastos")
+  @@map("incomes")
+}
+
+model Expense {
+  id               Int                   @id @default(autoincrement())
+  description      String?               @db.VarChar(255)
+  amount           Decimal               @db.Decimal(10, 2)
+  date             DateTime              @db.Date
+  classification   ExpenseClassification
+  installmentCount Int?                  @map("installment_count")
+  createdAt        DateTime              @default(now()) @map("created_at")
+  userId           Int                   @map("user_id")
+  expenseTypeId    Int                   @map("expense_type_id")
+  establishmentId  Int?                  @map("establishment_id")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenseType   ExpenseType    @relation(fields: [expenseTypeId], references: [id], onDelete: Restrict)
+  establishment Establishment? @relation(fields: [establishmentId], references: [id], onDelete: SetNull)
+
+  @@map("expenses")
 }

@@ -46,7 +46,6 @@ export class SignInDTO {
     password: string;
 }
 
-
 export class AuthenticatedRequest {
     user: {
         id: number;

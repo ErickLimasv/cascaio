@@ -25,14 +25,14 @@ export class ExpensesController {
 
     @Get()
     async get(@Req() req: AuthenticatedRequest) {
-        const idUsuario = <number>req.user.id;
-        return await this.expensesService.get(idUsuario);
+        const userId = <number>req.user.id;
+        return await this.expensesService.get(userId);
     }
 
     @Post()
     async create(@Req() req: AuthenticatedRequest, @Body() body: ExpensesDTO) {
-        const idUsuario = <number>req.user.id;
-        await this.expensesService.create(idUsuario, body);
+        const userId = <number>req.user.id;
+        await this.expensesService.create(userId, body);
     }
 
     @Patch(':id')
@@ -42,14 +42,14 @@ export class ExpensesController {
         @Req() req: AuthenticatedRequest,
         @Body() body: UpdateExpenseInput,
     ) {
-        const idUsuario = <number>req.user.id;
-        await this.expensesService.update(id, idUsuario, body);
+        const userId = <number>req.user.id;
+        await this.expensesService.update(id, userId, body);
     }
 
     @Delete(':id')
     @HttpCode(HttpStatus.OK)
     async delete(@Param('id') id: number, @Req() req: AuthenticatedRequest) {
-        const idUsuario = <number>req.user.id;
-        await this.expensesService.delete(id, idUsuario);
+        const userId = <number>req.user.id;
+        await this.expensesService.delete(id, userId);
     }
 }

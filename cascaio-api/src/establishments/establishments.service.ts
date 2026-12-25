@@ -6,78 +6,82 @@ import { EstablishmentDTO } from './dto/establishments.js';
 export class EstablishmentsService {
     constructor(private prismaService: PrismaService) {}
 
-    async create(idUsuario: number, data: EstablishmentDTO) {
-        await this.establishmentAlredyExists(idUsuario, data.nome, "Esse estabelecimento já está cadastrado.")
-
-        await this.prismaService.estabelecimento.create({
-            data: {
-                ...data,
-                idUsuario,
-            }
-        })
-    }
-
-    async get(idUsuario: number) {
-        const establishments = await this.prismaService.estabelecimento.findMany({
+    async get(userId: number) {
+        const establishments = await this.prismaService.establishment.findMany({
             where: {
-                idUsuario
+                userId
             },
             select: {
                 id: true,
-                nome: true
-            }
+                name: true
+            },
+            orderBy: [
+                {name: 'asc'},
+                {createdAt: 'desc'}
+            ]
         })
 
         return establishments;
     }
 
-    async update(id: number, idUsuario: number, data: EstablishmentDTO) {
-        await this.establishmentAlredyExists(idUsuario, data.nome, "Esse estabelecimento já está cadastrado.")
-        await this.establishmentOwner(id, idUsuario, "Você não tem permissão para editar esse registro.")
+    async create(userId: number, data: EstablishmentDTO) {
+        await this.establishmentAlredyExists(userId, data.name, "Esse estabelecimento já está cadastrado.")
 
-        await this.prismaService.estabelecimento.update({
+        await this.prismaService.establishment.create({
+            data: {
+                ...data,
+                userId,
+            }
+        })
+    }
+
+    async update(id: number, userId: number, data: EstablishmentDTO) {
+        await this.establishmentAlredyExists(userId, data.name, "Esse estabelecimento já está cadastrado.")
+        await this.establishmentOwner(id, userId, "Você não tem permissão para editar esse registro.")
+
+        await this.prismaService.establishment.update({
             where: {
                 id,
-                idUsuario
+                userId
             },
             data
         })
     }
 
-    async delete(id: number, idUsuario: number) {
-        await this.establishmentOwner(id, idUsuario, "Você não tem permissão para excluir esse registro.")
+    async delete(id: number, userId: number) {
+        await this.establishmentOwner(id, userId, "Você não tem permissão para excluir esse registro.")
 
-        await this.prismaService.estabelecimento.delete({
+        await this.prismaService.establishment.delete({
             where: {
                 id,
-                idUsuario
+                userId
             }
         })
     }
 
-    private async establishmentAlredyExists(idUsuario: number, nome: string, mensagem: string) {
-        const establishmentAlredyExists = await this.prismaService.estabelecimento.findUnique({
+    private async establishmentAlredyExists(userId: number, name: string, message: string) {
+        const establishmentAlredyExists = await this.prismaService.establishment.findUnique({
             where: {
-                idUsuario_nome: {
-                    idUsuario: idUsuario,
-                    nome: nome
+                userId_name: {
+                    userId,
+                    name
                 }
             },
-            select: {id: true, idUsuario: true, nome: true}
+            select: {id: true, userId: true, name: true}
         })
 
-        if (establishmentAlredyExists) throw new ConflictException(mensagem)
+        if (establishmentAlredyExists) throw new ConflictException(message)
     }
 
-    private async establishmentOwner(id: number, idUsuario: number, mensagem: string) {
-        const establishmentOwner = await this.prismaService.estabelecimento.findUnique({
+    private async establishmentOwner(id: number, userId: number, message: string) {
+        const establishmentOwner = await this.prismaService.establishment.findUnique({
             where: {
-                idUsuario,
+                userId,
                 id
             },
             select: {id: true}
         })
 
-        if (!establishmentOwner) throw new ForbiddenException(mensagem)
+        if (!establishmentOwner) throw new ForbiddenException(message)
     }
 }

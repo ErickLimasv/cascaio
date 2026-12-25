@@ -38,7 +38,7 @@ export class AuthController {
 
     @UseGuards(AuthGuard, AdminGuard)
     @Delete(":id")
-     @HttpCode(HttpStatus.OK)
+    @HttpCode(HttpStatus.OK)
     async delete(@Param('id') id: number) {
         await this.authService.delete(id);
     }

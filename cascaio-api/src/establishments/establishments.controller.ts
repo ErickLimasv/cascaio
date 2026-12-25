@@ -13,8 +13,8 @@ export class EstablishmentsController {
     async get(
         @Req() req: AuthenticatedRequest
     ) {
-        const idUsuario = <number>req.user.id;
-        return await this.establishmentsService.get(idUsuario);
+        const idUser = <number>req.user.id;
+        return await this.establishmentsService.get(idUser);
     }
 
     @Post()
@@ -22,8 +22,8 @@ export class EstablishmentsController {
         @Req() req: AuthenticatedRequest,
         @Body() body: EstablishmentDTO
     ) {
-        const idUsuario = <number>req.user.id;
-        await this.establishmentsService.create(idUsuario, body);
+        const idUser = <number>req.user.id;
+        await this.establishmentsService.create(idUser, body);
     }
 
     @Patch(":id")
@@ -33,8 +33,8 @@ export class EstablishmentsController {
         @Req() req: AuthenticatedRequest,
         @Body() body: EstablishmentDTO
     ) {
-        const idUsuario = <number>req.user.id;
-        await this.establishmentsService.update(id, idUsuario, body);
+        const idUser = <number>req.user.id;
+        await this.establishmentsService.update(id, idUser, body);
     }
 
     @Delete(":id")
@@ -43,8 +43,8 @@ export class EstablishmentsController {
         @Param('id') id: number,
         @Req() req: AuthenticatedRequest
     ) {
-        const idUsuario = <number>req.user.id;
-        await this.establishmentsService.delete(id, idUsuario);
+        const idUser = <number>req.user.id;
+        await this.establishmentsService.delete(id, idUser);
     }
 }
 

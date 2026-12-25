@@ -6,10 +6,10 @@ export class EstablishmentDTO {
     @IsString({message: "Digite um nome válido."})
     @Length(3, 150, {message: "O nome deve ter entre 3 e 150 caracteres."})
     @IsNotEmpty({message: "O nome é um campo obrigatório."})
-    nome: string;
+    name: string;
 }
 
 export class GetEstablishmentDTO {
     id: number;
-    nome: string;
+    name: string;
 }

@@ -9,56 +9,56 @@ export class AuthService {
     constructor(private prismaService: PrismaService, private jwtService: JwtService) {}
 
     async signUp(data: SignUpDTO) {
-        this.EmailAlreadyExists(data.email);
+        await this.EmailAlreadyExists(data.email);
 
-        data.senha = await bcrypt.hash(data.senha, 10);
+        data.password = await bcrypt.hash(data.password, 10);
 
-        await this.prismaService.usuario.create({data});
+        await this.prismaService.user.create({data});
     }
 
     async signIn(data: SignInDTO) {
-        const user = await this.prismaService.usuario.findUnique({
+        const user = await this.prismaService.user.findUnique({
             where: { email: data.email },
             select: { 
                 id: true, 
-                nome: true,
+                name: true,
                 email: true, 
-                senha: true,
-                papel: true
+                password: true,
+                role: true
             }
         });
 
         if (!user) throw new UnauthorizedException("Email ou senha inválidos.")
         
-        const passwordsMatch = await bcrypt.compare(data.senha, user.senha);
+        const passwordsMatch = await bcrypt.compare(data.password, user.password);
 
         if (!passwordsMatch) throw new UnauthorizedException("Email ou senha inválidos.")
 
         const acessToken = await this.jwtService.signAsync({
             id: user.id,
-            nome: user.nome,
+            name: user.name,
             email: user.email,
-            papel: user.papel
+            role: user.role
         })
 
         return { acessToken };
     }
 
     async delete(id: number) {
-        const user = await this.prismaService.usuario.findUnique({
+        const user = await this.prismaService.user.findUnique({
             where: { id: id },
             select: { id: true }
         });
 
         if (!user) throw new NotFoundException("Usuário não encontrado.")
 
-        await this.prismaService.usuario.delete({
+        await this.prismaService.user.delete({
             where: { id: id }
         });
     }
 
     private async EmailAlreadyExists(email: string) {
-        const emailAlreadyExists = await this.prismaService.usuario.findUnique({
+        const emailAlreadyExists = await this.prismaService.user.findUnique({
             where: { email },
             select: { email: true }
         });

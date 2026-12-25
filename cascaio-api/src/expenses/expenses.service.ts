@@ -12,96 +12,96 @@ type UpdateExpenseInput = Partial<ExpensesDTO>;
 export class ExpensesService {
     constructor(private prismaService: PrismaService) { }
 
-    async get(idUsuario: number) {
-        const expenses = await this.prismaService.gasto.findMany({
-            where: { idUsuario },
+    async get(userId: number) {
+        const expenses = await this.prismaService.expense.findMany({
+            where: { userId },
             select: {
                 id: true,
-                descricao: true,
-                valor: true,
-                data: true,
-                classificacao: true,
-                quantidadeParcelas: true,
-                tipoGasto: {
+                description: true,
+                amount: true,
+                date: true,
+                classification: true,
+                installmentCount: true,
+                expenseType: {
                     select: {
                         id: true,
-                        nome: true,
+                        name: true,
                     },
                 },
-                estabelecimento: {
+                establishment: {
                     select: {
                         id: true,
-                        nome: true,
+                        name: true,
                     },
                 },
             },
             orderBy: [
-                {data: 'desc'},
-                {id: 'desc'}
+                {date: 'desc'},
+                {createdAt: 'desc'}
             ],
         });
 
         return expenses;
     }
 
-    async create(idUsuario: number, data: ExpensesDTO) {
-        await this.expenseTypeExists(data.idTipoGasto);
-        await this.establishmentExists(data.idEstabelecimento, idUsuario);
+    async create(userId: number, data: ExpensesDTO) {
+        await this.expenseTypeExists(data.expenseTypeId);
+        if (data.establishmentId) await this.establishmentExists(data.establishmentId, userId);
 
-        await this.prismaService.gasto.create({
+        await this.prismaService.expense.create({
             data: {
                 ...data,
-                data: new Date(data.data+"T00:00:00.000Z"),
-                idUsuario,
+                date: new Date(data.date+"T00:00:00.000Z"),
+                userId,
             },
         });
     }
 
-    async update(id: number, idUsuario: number, data: UpdateExpenseInput) {
-        await this.expenseOwner(id, idUsuario, "Você não tem permissão para editar esse registro.");
+    async update(id: number, userId: number, data: UpdateExpenseInput) {
+        await this.expenseOwner(id, userId, "Você não tem permissão para editar esse registro.");
 
-        if (data.idTipoGasto) await this.expenseTypeExists(data.idTipoGasto);
-        if (data.idEstabelecimento) await this.establishmentExists(data.idEstabelecimento, idUsuario);
+        if (data.expenseTypeId) await this.expenseTypeExists(data.expenseTypeId);
+        if (data.establishmentId) await this.establishmentExists(data.establishmentId, userId);
 
-        await this.prismaService.gasto.update({
+        await this.prismaService.expense.update({
             where: { id },
             data: {
                 ...data,
-                idUsuario,
+                date: data.date ? new Date(data.date+"T00:00:00.000Z") : undefined,
+                userId,
             },
         });
     }
 
-    async delete(id: number, idUsuario: number) {
-        await this.expenseOwner(id, idUsuario, "Você não tem permissão para excluir esse registro.");
+    async delete(id: number, userId: number) {
+        await this.expenseOwner(id, userId, "Você não tem permissão para excluir esse registro.");
 
-        await this.prismaService.gasto.delete({
+        await this.prismaService.expense.delete({
             where: {
                 id,
-                idUsuario,
+                userId,
             },
         });
     }
 
-    private async expenseOwner(id: number, idUsuario: number, message: string) {
-        const expenseOwner = await this.prismaService.gasto.findUnique({
+    private async expenseOwner(id: number, userId: number, message: string) {
+        const expenseOwner = await this.prismaService.expense.findUnique({
             where: {
                 id,
-                idUsuario,
+                userId,
             },
             select: { id: true },
         });
 
-        if (!expenseOwner)
-            throw new ForbiddenException(message);
+        if (!expenseOwner) throw new ForbiddenException(message);
     }
 
-    private async establishmentExists(id: number, idUsuario: number) {
+    private async establishmentExists(id: number, userId: number) {
         const establishmentExists =
-            await this.prismaService.estabelecimento.findUnique({
+            await this.prismaService.establishment.findUnique({
                 where: {
                     id,
-                    idUsuario,
+                    userId,
                 },
                 select: { id: true },
             });
@@ -111,7 +111,7 @@ export class ExpensesService {
     }
 
     private async expenseTypeExists(id: number) {
-        const expenseTypeExists = await this.prismaService.tipoGasto.findUnique({
+        const expenseTypeExists = await this.prismaService.expenseType.findUnique({
             where: { id },
             select: { id: true },
         });

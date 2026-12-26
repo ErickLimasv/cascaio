@@ -1,28 +1,56 @@
-import { Controller, Post, Body, Get, HttpStatus, HttpCode, UseGuards, Req, Delete, Param, Patch } from '@nestjs/common';
+import { Controller, Post, Body, Get, HttpStatus, HttpCode, UseGuards, Req, Delete, Param, Patch, Res } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { SignInDTO, SignUpDTO, AuthenticatedRequest } from './dto/auth.js';
 import { AuthGuard } from './auth.guard.js';
 import { AdminGuard } from './admin.guard.js';
+import type { CookieOptions, Response } from "express";
+
+const cookieOptions: CookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 1000 * 60 * 60 * 24, // 1 dia
+};
 
 @Controller('auth')
 export class AuthController {
-    constructor(private authService: AuthService) {}
+    constructor(private authService: AuthService,) { }
 
     @UseGuards(AuthGuard)
     @Get("")
     async get(@Req() request: AuthenticatedRequest) {
-        return request['user'];
+        return {
+            name: request['user'].name,
+            email: request['user'].email
+        };
     }
 
     @Post("signup")
-    async signUp(@Body() body: SignUpDTO) {
-        await this.authService.signUp(body);
+    async signUp(
+        @Body() body: SignUpDTO,
+        @Res({ passthrough: true }) res: Response
+    ) {
+        const { acessToken } = await this.authService.signUp(body);
+
+        res.cookie("access_token", acessToken, cookieOptions);
     }
 
     @Post("signin")
     @HttpCode(HttpStatus.OK)
-    async signIn(@Body() body: SignInDTO) {
-        return await this.authService.signIn(body);
+    async signIn(
+        @Body() body: SignInDTO,
+        @Res({ passthrough: true }) res: Response
+    ) {
+        const { acessToken } = await this.authService.signIn(body);
+
+        res.cookie("access_token", acessToken, cookieOptions);
+    }
+
+    @Post("logout")
+    @HttpCode(HttpStatus.OK)
+    logout(@Res({ passthrough: true }) res: Response) {
+        const { maxAge, ...clearOptions } = cookieOptions;
+        res.clearCookie("access_token", clearOptions);
     }
 
     @UseGuards(AuthGuard)

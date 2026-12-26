@@ -10,18 +10,18 @@ export class AuthGuard implements CanActivate {
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const request = context.switchToHttp().getRequest();
 
-        const token = this.extractToken(request);
+        const token = request.cookies?.access_token;
 
         if (!token) throw new UnauthorizedException("Token de autenticação não encontrado.")
 
         try {
-            const payload = await this.jwtService.verifyAsync<AuthenticatedRequest>(token, {
+            request.user = await this.jwtService.verifyAsync<AuthenticatedRequest>(token, {
                secret: process.env.JWT_SECRET 
             });
 
-            request.user = payload;
             return true;
-        } catch {
+        } catch (error) {
+            console.log(error)
             throw new UnauthorizedException("Token de autenticação inválido.");
         }
     }

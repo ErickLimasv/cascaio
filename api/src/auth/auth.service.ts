@@ -13,7 +13,16 @@ export class AuthService {
 
         data.password = await bcrypt.hash(data.password, 10);
 
-        await this.prismaService.user.create({data});
+        const user = await this.prismaService.user.create({data});
+
+        const acessToken = await this.jwtService.signAsync({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        })
+
+        return { acessToken };
     }
 
     async signIn(data: SignInDTO) {

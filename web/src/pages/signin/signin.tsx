@@ -1,39 +1,38 @@
-import { Input } from '@/components/ui/input'
-import './signin.css'
-import {
-    Field,
-    FieldGroup,
-    FieldLabel,
-} from "@/components/ui/field"
-import { Button } from '@/components/ui/button'
-import { handleSubmit } from '@/hooks/signin'
+import { FieldGroup } from "@/components/ui/field"
+import { useSignIn } from "@/hooks/UseSignIn"
+import PasswordField from "@/components/PasswordField"
+import SubmitButton from "@/components/SubmitButton"
+import getErrorMessage from "@/lib/getErrorMessage"
+import AuthFormWrap from "@/components/AuthFormWrap"
+import EmailField from "@/components/EmailField"
 
 function SignIn() {
+    const { mutate, error, isPending } = useSignIn();
+
+    const errorMessage = getErrorMessage(error);
+
+    function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget)
+
+        mutate({
+            email: String(data.get("email")),
+            password: String(data.get("senha"))
+        })
+    }
+
     return (
-        <div className="flex min-h-screen items-center justify-center p-4">
-            <div className="w-full max-w-sm">
-                <form onSubmit={handleSubmit} noValidate>
-                    <FieldGroup>
-                        <Field>
-                            <FieldLabel htmlFor='nome'>Nome</FieldLabel>
-                            <Input id='nome' placeholder='Digite seu nome' type='text' required />
-                        </Field>
+        <AuthFormWrap
+            handleSubmit={handleSubmit}
+            errorMessage={errorMessage}
+        >
+            <FieldGroup>
+                <EmailField />
+                <PasswordField />
 
-                        <Field>
-                            <FieldLabel htmlFor='email'>Email</FieldLabel>
-                            <Input id='email' placeholder='Digite seu email (Ex: exemplo@gmail.com)' type='email' required />
-                        </Field>
-
-                        <Field>
-                            <FieldLabel htmlFor='password'>Senha</FieldLabel>
-                            <Input id='password' placeholder='Digite sua senha' type='password' required />
-                        </Field>
-
-                        <Button type="submit">Submit</Button>
-                    </FieldGroup>
-                </form>
-            </div>
-        </div>
+                <SubmitButton isPending={isPending} />
+            </FieldGroup>
+        </AuthFormWrap >
     )
 }
 

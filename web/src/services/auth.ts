@@ -1,0 +1,37 @@
+import { api } from './api'
+
+export type SignInRquest = {
+    email: string,
+    password: string
+}
+
+export type SignUpRequest = {
+    name: string
+    email: string,
+    password: string
+}
+
+export type User = {
+    name: string,
+    email: string
+}
+
+export async function signIn(body: SignInRquest) {
+    const { data } = await api.post("/auth/signin", body)
+    return data
+}
+
+export async function signUp(body: SignUpRequest) {
+    const { data } = await api.post("/auth/signup", body)
+    return data
+}
+
+export async function getUser() {
+    const { data } = await api.get<User>("/auth")
+    return data
+}
+
+export async function logout() {
+    const { data } = await api.post<User>("/auth/logout")
+    return data
+}

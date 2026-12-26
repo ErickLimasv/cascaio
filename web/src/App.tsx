@@ -1,23 +1,28 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Index from './pages/index'
-import SignUp from './pages/signup/signup'
-import SignIn from './pages/signin/signin'
+import { BrowserRouter, Routes, Route } from "react-router";
+import SignIn from "./pages/signin/SignIn";
+import AuthLayout from "./layout/AuthLayout";
+import SignUp from "./pages/signup/SignUp";
+import Dashboard from "./pages/dashboard/Dashboard";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 
 function App() {
 
-    return (
-        <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Index/>} />
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AuthLayout/>} >
+          <Route path="/login" element={<SignIn/>} />
+          <Route path="/cadastro" element={<SignUp/>} />
+        </Route>
 
-                <Route path="/signup" element={<SignUp/>} />
+        <Route element={<ProtectedRoute/>}>
+          <Route path="/" element={<Dashboard/>} />
+        </Route>
 
-                <Route path="/signin" element={<SignIn/>} />
-
-                <Route path="/*" element={<h1>404</h1>} />
-            </Routes>
-        </BrowserRouter>
-    )
+        <Route path="*" element={<h1>404</h1>} />
+      </Routes>
+    </BrowserRouter>
+  )
 }
 
 export default App

@@ -9,7 +9,7 @@ Site de controle financeiro pessoal para a Atividade Extensionista II da UNINTER
 
 ## Como rodar
 
-1. Configure o seu `.env` em `api/` com base no `.env.example`.
+1. Configure o seu `.env` em `api/` e `web/` com base no `.env.example`.
 2. Suba o banco:
    ```bash
    docker compose up -d

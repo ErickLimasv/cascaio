@@ -3,15 +3,11 @@ import { Input } from "@/components/ui/input"
 import PasswordField from "@/components/PasswordField"
 import { useSignUp } from "@/hooks/UseSignUp"
 import AuthFormWrap from "@/components/AuthFormWrap"
-import getErrorMessage from "@/lib/getErrorMessage"
 import SubmitButton from "@/components/SubmitButton"
 import EmailField from "@/components/EmailField"
 
-
 function SignUp() {
     const { mutate, error, isPending } = useSignUp();
-
-    const errorMessage = getErrorMessage(error);
 
     function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -27,7 +23,7 @@ function SignUp() {
     return (
         <AuthFormWrap
             handleSubmit={handleSubmit}
-            errorMessage={errorMessage}
+            errors={error}
         >
             <FieldGroup>
                 <Field>

@@ -7,6 +7,6 @@ export function useLogout() {
 
     return useMutation({
         mutationFn: logout,
-        onSuccess: () => navigate("/login", { replace: true })
+        onSuccess: () => navigate("/auth", { replace: true })
     })
 }

@@ -6,7 +6,7 @@ export function ProtectedRoute() {
 
   if (isPending) return <h1>Carregando...</h1>
 
-  if (!data) return <Navigate to="/login" replace />;
+  if (!data) return <Navigate to="/auth" replace />;
 
   return <Outlet />;
 }

@@ -1,8 +1,9 @@
 import { Button } from "./ui/button"
 
-function SubmitButton({isPending}: {isPending: boolean}) {
+function SubmitButton({ isPending }: { isPending: boolean }) {
+
     return (
-        <Button type="submit" disabled={isPending}>
+        <Button className="w-full mt-2" type="submit" disabled={isPending}>
             {isPending ? "Carregando..." : "Enviar"}
         </Button>
     )

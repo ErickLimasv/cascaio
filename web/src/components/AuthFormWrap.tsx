@@ -1,19 +1,30 @@
-import ErrorAlert from "@/components/ErrorAlert"
-import { type ReactNode } from "react"
+import { useEffect, type ReactNode } from "react"
+import { toast, Toaster } from "@/components/ui/toast"
+import getErrorMessage from "@/lib/getErrorMessage";
 
 function AuthFormWrap(
-    { errorMessage, handleSubmit, children }: { errorMessage: string[] | undefined | null, handleSubmit: Function, children: ReactNode }
+    { errors, handleSubmit, children }: { errors: Error | null, handleSubmit: Function, children: ReactNode }
 ) {
+    const errorMessage = getErrorMessage(errors);
+
+    useEffect(() => {
+        if (errorMessage && errorMessage?.length > 0) {
+            const message = errorMessage.flat().join("\n")
+
+            toast.add({
+                type: "error",
+                description: message,
+                priority: "high",
+                timeout: 2000 * errorMessage.length
+            })
+        }
+    }, [errorMessage])
+
     return (
-        <form onSubmit={(e) => handleSubmit(e)} noValidate>
+        <form className="animate-fade-slide-in" onSubmit={(e) => handleSubmit(e)} noValidate>
+            {children}
 
-            {errorMessage?.map((data: string, index: number) => {
-                return <ErrorAlert key={index} message={data} />
-            })}
-
-            {
-                children
-            }
+            <Toaster />
         </form >
     )
 }

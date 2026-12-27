@@ -2,30 +2,28 @@ import { FieldGroup } from "@/components/ui/field"
 import { useSignIn } from "@/hooks/UseSignIn"
 import PasswordField from "@/components/PasswordField"
 import SubmitButton from "@/components/SubmitButton"
-import AuthFormWrap from "@/components/AuthFormWrap"
 import EmailField from "@/components/EmailField"
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import AuthFormWrap from "./AuthFormWrap"
+import { signInSchema, type SignInSchema } from "@/lib/signInSchema"
 
 function SignIn() {
-    const { mutate, error, isPending } = useSignIn();
+    const { mutate, isPending } = useSignIn();
 
-    function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
-        e.preventDefault();
-        const data = new FormData(e.currentTarget)
+    const { register, handleSubmit, formState: { errors } } = useForm<SignInSchema>({
+        resolver: zodResolver(signInSchema)
+    })
 
-        mutate({
-            email: String(data.get("email")),
-            password: String(data.get("senha"))
-        })
+    function submitHandler(data: SignInSchema) {
+        mutate(data)
     }
 
     return (
-        <AuthFormWrap
-            handleSubmit={handleSubmit}
-            errors={error}
-        >
+        <AuthFormWrap handleSubmit={handleSubmit(submitHandler)}>
             <FieldGroup>
-                <EmailField />
-                <PasswordField />
+                <EmailField register={register("email")} formError={errors.email?.message} />
+                <PasswordField register={register("password")} formError={errors.password?.message} />
 
                 <SubmitButton isPending={isPending} />
             </FieldGroup>

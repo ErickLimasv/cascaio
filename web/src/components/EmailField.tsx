@@ -1,11 +1,19 @@
-import { Field, FieldLabel } from "./ui/field"
+import { Field, FieldError, FieldLabel } from "./ui/field"
 import { Input } from "./ui/input"
 
-function EmailField() {
+function EmailField({ register, formError }: { register: any, formError: string | undefined }) {
     return (
         <Field>
             <FieldLabel htmlFor="email">Email <span className="text-destructive">*</span></FieldLabel>
-            <Input name="email" id="email" type="email" placeholder="Digite o seu email (Ex: exemplo@gmail.com)" required autoComplete="off" />
+            <Input
+                {...register}
+                type="email"
+                placeholder="Digite o seu email (Ex: exemplo@gmail.com)"
+                aria-invalid={!!formError}
+                required 
+                autoComplete="off"
+            />
+            {formError && <FieldError>{formError}</FieldError>}
         </Field>
     )
 }

@@ -1,38 +1,43 @@
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import PasswordField from "@/components/PasswordField"
 import { useSignUp } from "@/hooks/UseSignUp"
 import AuthFormWrap from "@/components/AuthFormWrap"
 import SubmitButton from "@/components/SubmitButton"
 import EmailField from "@/components/EmailField"
+import { signUpSchema, type SignUpSchema } from "@/lib/signUpSchema"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
 
 function SignUp() {
-    const { mutate, error, isPending } = useSignUp();
+    const { mutate, isPending } = useSignUp();
 
-    function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
-        e.preventDefault();
-        const data = new FormData(e.currentTarget)
+    const { register, handleSubmit, formState: { errors } } = useForm<SignUpSchema>({
+        resolver: zodResolver(signUpSchema)
+    })
 
-        mutate({
-            name: String(data.get("nome")),
-            email: String(data.get("email")),
-            password: String(data.get("senha"))
-        })
+    function submitHandler(data: SignUpSchema) {
+        mutate(data)
     }
 
     return (
-        <AuthFormWrap
-            handleSubmit={handleSubmit}
-            errors={error}
-        >
+        <AuthFormWrap handleSubmit={handleSubmit(submitHandler)}>
             <FieldGroup>
                 <Field>
-                    <FieldLabel htmlFor="nome">Nome <span className="text-destructive">*</span></FieldLabel>
-                    <Input name="nome" id="nome" type="text" placeholder="Digite o seu nome" required autoComplete="off" />
+                    <FieldLabel htmlFor="name">Nome <span className="text-destructive">*</span></FieldLabel>
+                    <Input
+                        {...register("name")}
+                        type="text"
+                        placeholder="Digite o seu nome"
+                        aria-invalid={!!errors.name?.message}
+                        required
+                        autoComplete="off"
+                    />
+                    {errors.name?.message && <FieldError>{errors.name?.message}</FieldError>}
                 </Field>
 
-                <EmailField />
-                <PasswordField />
+                <EmailField register={register("email")} formError={errors.email?.message} />
+                <PasswordField register={register("password")} formError={errors.password?.message} />
 
                 <SubmitButton isPending={isPending} />
             </FieldGroup>

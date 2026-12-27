@@ -1,18 +1,24 @@
 import { useState } from "react";
-import { Field, FieldLabel } from "./ui/field"
+import { Field, FieldError, FieldLabel } from "./ui/field"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./ui/input-group"
 import { TooltipTrigger, Tooltip, TooltipContent } from "./ui/tooltip"
-import { EyeIcon, EyeOffIcon, Info } from "lucide-react";
-import { Marker, MarkerContent, MarkerIcon } from "./ui/marker";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 
-function PasswordField() {
+function PasswordField({ register, formError }: { register: any, formError: string | undefined }) {
     const [viewPassword, setViewPassword] = useState(false);
-
+    
     return (
         <Field>
             <FieldLabel htmlFor="password">Senha <span className="text-destructive">*</span></FieldLabel>
             <InputGroup>
-                <InputGroupInput name="senha" id="password" type={!viewPassword ? "password" : "text"} placeholder="Digite a sua senha" required autoComplete="off" />
+                <InputGroupInput
+                    {...register}
+                    type={!viewPassword ? "password" : "text"}
+                    placeholder="Digite a sua senha"
+                    aria-invalid={!!formError}
+                    required
+                    autoComplete="off"
+                />
                 <InputGroupAddon align="inline-end">
                     <Tooltip>
                         <TooltipTrigger render={
@@ -27,12 +33,7 @@ function PasswordField() {
                 </InputGroupAddon>
             </InputGroup>
 
-            <Marker className="mt-1 items-start justify-center">
-                <MarkerIcon className="pt-1">
-                    <Info />
-                </MarkerIcon>
-                <MarkerContent>A senha deve conter letras maiúsculas, minúsculas, números e caractere especial.</MarkerContent>
-            </Marker>
+            {formError && <FieldError>{formError}</FieldError>}
         </Field>
     )
 }

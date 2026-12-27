@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route } from "react-router";
-import AuthLayout from "./layout/AuthLayout";
 import Dashboard from "./pages/dashboard/Dashboard";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import Auth from "./pages/auth/Auth";
@@ -9,9 +8,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<AuthLayout/>} >
-          <Route path="/auth" element={<Auth/>} />
-        </Route>
+        <Route path="/auth" element={<Auth/>} />
 
         <Route element={<ProtectedRoute/>}>
           <Route path="/" element={<Dashboard/>} />

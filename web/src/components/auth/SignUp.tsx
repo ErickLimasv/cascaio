@@ -1,10 +1,10 @@
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import PasswordField from "@/components/PasswordField"
+import PasswordField from "@/components/auth/PasswordField"
 import { useSignUp } from "@/hooks/UseSignUp"
-import AuthFormWrap from "@/components/AuthFormWrap"
-import SubmitButton from "@/components/SubmitButton"
-import EmailField from "@/components/EmailField"
+import AuthFormWrap from "@/components/auth/AuthFormWrap"
+import SubmitButton from "@/components/auth/SubmitButton"
+import EmailField from "@/components/auth/EmailField"
 import { signUpSchema, type SignUpSchema } from "@/lib/signUpSchema"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -37,9 +37,10 @@ function SignUp() {
                 </Field>
 
                 <EmailField register={register("email")} formError={errors.email?.message} />
+
                 <PasswordField register={register("password")} formError={errors.password?.message} />
 
-                <SubmitButton isPending={isPending} />
+                <SubmitButton text="Cadastrar-se" isPending={isPending} />
             </FieldGroup>
         </AuthFormWrap>
     )

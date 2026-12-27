@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath>
+  <g clip-path="url(#c)">
+    <path fill="#fff" d="M0 0h100v100H0z"/>
+    <rect x="22" y="34" width="80" height="80" rx="22" fill="rgb(0, 157, 255)" transform="rotate(-14 62 74)"/>
+    <circle cx="45" cy="56" r="3.5"/><circle cx="67" cy="51" r="3.5"/>
+    <circle cx="58" cy="68" r="5"/>
+  </g>
+</svg>

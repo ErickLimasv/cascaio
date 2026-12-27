@@ -1,8 +1,8 @@
 import { FieldGroup } from "@/components/ui/field"
 import { useSignIn } from "@/hooks/UseSignIn"
-import PasswordField from "@/components/PasswordField"
-import SubmitButton from "@/components/SubmitButton"
-import EmailField from "@/components/EmailField"
+import PasswordField from "@/components/auth/PasswordField"
+import SubmitButton from "@/components/auth/SubmitButton"
+import EmailField from "@/components/auth/EmailField"
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import AuthFormWrap from "./AuthFormWrap"
@@ -25,7 +25,7 @@ function SignIn() {
                 <EmailField register={register("email")} formError={errors.email?.message} />
                 <PasswordField register={register("password")} formError={errors.password?.message} />
 
-                <SubmitButton isPending={isPending} />
+                <SubmitButton text="Login" isPending={isPending} />
             </FieldGroup>
         </AuthFormWrap >
     )

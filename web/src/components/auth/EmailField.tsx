@@ -1,5 +1,5 @@
-import { Field, FieldError, FieldLabel } from "./ui/field"
-import { Input } from "./ui/input"
+import { Field, FieldError, FieldLabel } from "../ui/field"
+import { Input } from "../ui/input"
 
 function EmailField({ register, formError }: { register: any, formError: string | undefined }) {
     return (

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Field, FieldError, FieldLabel } from "./ui/field"
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./ui/input-group"
-import { TooltipTrigger, Tooltip, TooltipContent } from "./ui/tooltip"
+import { Field, FieldError, FieldLabel } from "../ui/field"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "../ui/input-group"
+import { TooltipTrigger, Tooltip, TooltipContent } from "../ui/tooltip"
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 
 function PasswordField({ register, formError }: { register: any, formError: string | undefined }) {

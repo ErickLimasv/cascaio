@@ -1,7 +1,7 @@
 import { toast } from "@/components/ui/toast";
 import getErrorMessage from "./getErrorMessage";
 
-export function addAuthToastError(error: Error) {
+export function addToastError(error: Error) {
     const messages = getErrorMessage(error);
 
     toast.add({

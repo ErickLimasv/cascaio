@@ -1,7 +1,7 @@
 import { signIn } from "@/services/auth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { addAuthToastError } from "@/lib/addAuthToastError";
+import { addToastError } from "@/lib/addToastError";
 
 export function useSignIn() {
     const navigate = useNavigate()
@@ -14,7 +14,7 @@ export function useSignIn() {
             navigate("/", { replace: true })
         },
         onError: (error) => {
-            addAuthToastError(error)
+            addToastError(error)
         },
     })
 }

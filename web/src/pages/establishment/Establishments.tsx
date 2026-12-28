@@ -17,12 +17,12 @@ import {
 import { Ellipsis, Plus, SquarePen, Store, Trash } from "lucide-react";
 import sem_estabelecimento from "@/assets/sem-estabelecimentos.svg";
 import LoadingPage from "@/components/LoadingPage";
-import { useDeleteEstablishment, useEstablishment } from "@/hooks/useEstablishments";
+import { useDeleteEstablishment, useEstablishmentsInfo } from "@/hooks/useEstablishments";
 import TableViewLayout from "@/layout/TableViewLayout";
 import { Link } from "react-router-dom";
 
 function Establishments() {
-  const { data: establishment, isPending } = useEstablishment();
+  const { data: establishment, isPending } = useEstablishmentsInfo();
 
   const { mutate: deleteEstablishment } = useDeleteEstablishment();
 

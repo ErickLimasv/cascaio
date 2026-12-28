@@ -7,6 +7,7 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { useUser } from "@/hooks/useUser";
 import { ChartNoAxesCombined, ChevronRight, CircleDollarSign, HandCoins, Receipt, Sheet, SquarePlus, Store, WalletMinimal } from "lucide-react";
 import LoadingPage from "@/components/LoadingPage";
+import { Toaster } from "@/components/ui/toast";
 
 function DashboardLayout() {
     const { data: user, isPending } = useUser();
@@ -134,6 +135,7 @@ function DashboardLayout() {
                     <Outlet />
                 </section>
             </div>
+            <Toaster />
         </SidebarProvider >
     )
 }

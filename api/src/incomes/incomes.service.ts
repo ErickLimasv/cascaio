@@ -11,6 +11,19 @@ export class IncomesService {
     async get(userId: number) {
         return await this.prismaService.income.findMany({
             where: { userId },
+            select: {
+                id: true,
+                description: true,
+                amount: true,
+                date: true,
+                incomeType: true,
+                establishment: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+            },
             orderBy: [
                 { date: 'desc' },
                 { createdAt: 'desc' }

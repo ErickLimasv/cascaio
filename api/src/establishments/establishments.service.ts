@@ -4,22 +4,40 @@ import { EstablishmentDTO } from './dto/establishments.js';
 
 @Injectable()
 export class EstablishmentsService {
-    constructor(private prismaService: PrismaService) {}
+    constructor(private prismaService: PrismaService) { }
 
     async get(userId: number) {
-        const establishments = await this.prismaService.establishment.findMany({
-            where: {
-                userId
-            },
-            select: {
-                id: true,
-                name: true
-            },
-            orderBy: [
-                {name: 'asc'},
-                {createdAt: 'desc'}
-            ]
-        })
+        const [found, expenses, incomes] = await Promise.all([
+            this.prismaService.establishment.findMany({
+                where: { userId },
+                select: { id: true, name: true },
+                orderBy: [{ name: "asc" }, { createdAt: "desc" }],
+            }),
+            this.prismaService.expense.groupBy({
+                by: ["establishmentId"],
+                where: { userId },
+                _sum: { amount: true },
+            }),
+            this.prismaService.income.groupBy({
+                by: ["establishmentId"],
+                where: { userId },
+                _sum: { amount: true },
+            }),
+        ]);
+
+        const expenseById = new Map(
+            expenses.map((item) => [item.establishmentId, Number(item._sum.amount ?? 0)]),
+        );
+        const incomeById = new Map(
+            incomes.map((item) => [item.establishmentId, Number(item._sum.amount ?? 0)]),
+        );
+
+        const establishments = found.map(({ id, name }) => ({
+            id,
+            name,
+            totalExpenses: expenseById.get(id) ?? 0,
+            totalIncomes: incomeById.get(id) ?? 0,
+        }));
 
         return establishments;
     }
@@ -67,7 +85,7 @@ export class EstablishmentsService {
                     name
                 }
             },
-            select: {id: true, userId: true, name: true}
+            select: { id: true, userId: true, name: true }
         })
 
         if (establishmentAlredyExists) throw new ConflictException(message)
@@ -79,7 +97,7 @@ export class EstablishmentsService {
                 userId,
                 id
             },
-            select: {id: true}
+            select: { id: true }
         })
 
         if (!establishmentOwner) throw new ForbiddenException(message)

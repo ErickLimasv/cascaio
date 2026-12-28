@@ -44,6 +44,17 @@ export class ExpensesService {
         return expenses;
     }
 
+    async getTypes() {
+        const expenseTypes = await this.prismaService.expenseType.findMany({
+            select: {
+                id: true,
+                name: true,
+            },
+        });
+
+        return expenseTypes;
+    }
+
     async create(userId: number, data: ExpensesDTO) {
         await this.expenseTypeExists(data.expenseTypeId);
         if (data.establishmentId) await this.establishmentExists(data.establishmentId, userId);

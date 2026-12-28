@@ -29,6 +29,11 @@ export class ExpensesController {
         return await this.expensesService.get(userId);
     }
 
+    @Get("/types")
+    async getTypes() {
+        return await this.expensesService.getTypes();
+    }
+
     @Post()
     async create(@Req() req: AuthenticatedRequest, @Body() body: ExpensesDTO) {
         const userId = <number>req.user.id;

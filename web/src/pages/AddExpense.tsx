@@ -1,11 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useEstablishments } from "@/hooks/useEstablishments";
+import { useExpensesTypes } from "@/hooks/useExpenses";
+import type { Classification } from "@/services/expenses";
 import { Plus, Trash } from "lucide-react";
 
 function AddExpense() {
+    const { data: expensesTypes } = useExpensesTypes()
+    const { data: establishments } = useEstablishments()
+
     return (
         <Card className="flex flex-col p-4 py-6 gap-4 animate-fade-slide-in">
             <CardHeader className="px-0 mb-4">
@@ -33,25 +40,49 @@ function AddExpense() {
                     <div className="flex flex-row flex-wrap gap-4">
                         <FieldSet>
                             <Label htmlFor="date">Data <span className="text-destructive">*</span></Label>
-                            <Input type="date" name="date" autoComplete="off" required/>
+                            <Input type="date" name="date" autoComplete="off" required />
                         </FieldSet>
 
-                        <FieldSet>
+                        <div className="flex flex-col gap-6">
                             <Label htmlFor="category">Classificação <span className="text-destructive">*</span></Label>
-                            <Input type="text" name="category" placeholder="Classificação" required autoComplete="off" />
-                        </FieldSet>
+                            
+                        </div>
                     </div>
 
                     <div className="flex flex-row flex-wrap gap-4">
-                        <FieldSet>
+                        <div className="flex flex-col gap-6">
                             <Label htmlFor="category">Tipo de Gasto <span className="text-destructive">*</span></Label>
-                            <Input type="text" name="category" placeholder="Tipo de Gasto" required autoComplete="off" />
-                        </FieldSet>
+                            <Combobox items={expensesTypes?.map((type) => type.name) || []}>
+                                <ComboboxInput />
+                                <ComboboxContent>
+                                    <ComboboxEmpty>Nenhum item encontrado.</ComboboxEmpty>
+                                    <ComboboxList>
+                                        {expensesTypes?.map((item) => (
+                                            <ComboboxItem key={item.id} value={item.name}>
+                                                {item.name}
+                                            </ComboboxItem>
+                                        ))}
+                                    </ComboboxList>
+                                </ComboboxContent>
+                            </Combobox>
+                        </div>
 
-                        <FieldSet>
-                            <Label htmlFor="category">Estabelecimento</Label>
-                            <Input type="text" name="category" placeholder="Estabelecimento" required autoComplete="off" />
-                        </FieldSet>
+                        <div className="flex flex-col gap-6">
+                            <Label htmlFor="category">Estabelecimento <span className="text-destructive">*</span></Label>
+                            <Combobox items={establishments?.map((est) => est.name) || []}>
+                                <ComboboxInput />
+                                <ComboboxContent>
+                                    <ComboboxEmpty>Nenhum item encontrado.</ComboboxEmpty>
+                                    <ComboboxList>
+                                        {establishments?.map((item) => (
+                                            <ComboboxItem key={item.id} value={item.name.toUpperCase()}>
+                                                {item.name.toUpperCase()}
+                                            </ComboboxItem>
+                                        ))}
+                                    </ComboboxList>
+                                </ComboboxContent>
+                            </Combobox>
+                        </div>
                     </div>
 
                     <div className="flex flex-row self-start gap-2">

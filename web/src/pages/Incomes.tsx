@@ -42,11 +42,11 @@ function Incomes() {
                             <TableBody>
                                 {incomes.map((item) => (
                                     <TableRow key={item.id} className="text-center">
-                                        <TableCell className="capitalize text-mist-300">{item.description}</TableCell>
+                                        <TableCell className="capitalize text-mist-400">{item.description}</TableCell>
                                         <TableCell className="uppercase text-xs">{item.establishment?.name}</TableCell>
                                         <TableCell className="capitalize text-green-300">{Number(item.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</TableCell>
-                                        <TableCell className="capitalize text-mist-300">{String(new Date(item.date).toLocaleDateString("PT-BR"))}</TableCell>
-                                        <TableCell className="capitalize text-mist-300">{
+                                        <TableCell className="capitalize text-mist-400">{String(new Date(item.date).toLocaleDateString("PT-BR"))}</TableCell>
+                                        <TableCell className="capitalize">{
                                             item.incomeType === "SALARY" ? <Badge className="bg-teal-900">Salário</Badge> :
                                                 item.incomeType === "EXTRA_INCOME" ? <Badge className="bg-indigo-800">Renda Extra</Badge> :
                                                     item.incomeType === "OTHER" && <Badge className="bg-olive-700">Outros</Badge>

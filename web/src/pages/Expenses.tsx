@@ -37,6 +37,7 @@ function Expenses() {
                                 <TableRow>
                                     <TableHead className="text-center">Descrição</TableHead>
                                     <TableHead className="text-center">Valor</TableHead>
+                                    <TableHead className="text-center">Parcelas</TableHead>
                                     <TableHead className="text-center">Data</TableHead>
                                     <TableHead className="text-center">Estabelecimento</TableHead>
                                     <TableHead className="text-center">Classificação</TableHead>
@@ -47,13 +48,14 @@ function Expenses() {
                             <TableBody>
                                 {expenses.map((item) => (
                                     <TableRow key={item.id} className="text-center">
-                                        <TableCell className="capitalize">{item.description}</TableCell>
-                                        <TableCell className={item.classification !== "RESERVE" ? "text-red-300" : "text-green-300"}>{Number(item.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</TableCell>
-                                        <TableCell className="capitalize text-mist-300">{String(new Date(item.date).toLocaleDateString("PT-BR"))}</TableCell>
+                                        <TableCell className="capitalize text-mist-400">{item.description}</TableCell>
+                                        <TableCell className="text-white">{Number(item.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</TableCell>
+                                        <TableCell className="text-mist-400">{item.installmentCount ?? '-'}</TableCell>
+                                        <TableCell className="capitalize text-mist-400">{String(new Date(item.date).toLocaleDateString("PT-BR"))}</TableCell>
                                         <TableCell className="uppercase text-xs">{item.establishment?.name}</TableCell>
-                                        <TableCell className="capitalize text-mist-300">{
+                                        <TableCell className="capitalize text-mist-400">{
                                             item.classification === "ESSENTIAL" ? <Badge className="bg-green-900">Essencial</Badge> :
-                                                item.classification === "NON_ESSENTIAL" ? <Badge className="bg-red-900">Não Essencial</Badge> :
+                                                item.classification === "NON_ESSENTIAL" ? <Badge className="bg-[#6e1212]">Não Essencial</Badge> :
                                                     item.classification === "RESERVE" && <Badge className="bg-blue-900">Reserva</Badge>
                                         }</TableCell>
                                         <TableCell className="capitalize"><Badge className="bg-mist-700">{item.expenseType.name}</Badge></TableCell>

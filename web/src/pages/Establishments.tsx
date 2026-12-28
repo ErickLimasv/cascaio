@@ -40,8 +40,8 @@ function Establishments() {
                                 {establishment.map((item) => (
                                     <TableRow key={item.id} className="text-center">
                                         <TableCell className="uppercase text-white text-xs">{item.name}</TableCell>
-                                        <TableCell className={item.totalExpenses > 0 ? "text-red-300" : "text-mist-300"}>{item.totalExpenses.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</TableCell>
-                                        <TableCell className={item.totalIncomes > 0 ? "text-green-300" : "text-mist-300"}>{Number(item.totalIncomes).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</TableCell>
+                                        <TableCell className={item.totalExpenses > 0 ? "text-white" : "text-mist-500"}>{item.totalExpenses.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</TableCell>
+                                        <TableCell className={item.totalIncomes > 0 ? "text-green-300" : "text-mist-500"}>{Number(item.totalIncomes).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</TableCell>
                                         <TableCell>
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger render={

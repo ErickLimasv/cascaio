@@ -1,4 +1,4 @@
-import { useLogout } from "@/hooks/UseLogout"
+import { useLogout } from "@/hooks/useLogout"
 import { LogOut } from "lucide-react";
 import { DropdownMenuItem } from "../ui/dropdown-menu";
 

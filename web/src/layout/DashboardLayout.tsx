@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, Sidebar, SidebarTrigger, SidebarMenuItem, SidebarGroup, SidebarMenuButton, SidebarMenu, SidebarGroupContent, SidebarGroupLabel } from "@/components/ui/sidebar";
 import logo from "@/assets/cascaio-logo-white.svg"
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { useUser } from "@/hooks/UseUser";
+import { useUser } from "@/hooks/useUser";
 import { ChartNoAxesCombined, ChevronRight, CircleDollarSign, HandCoins, Receipt, Sheet, SquarePlus, Store, WalletMinimal } from "lucide-react";
 import LoadingPage from "@/components/LoadingPage";
 

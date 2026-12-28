@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router";
-import { useUser } from "@/hooks/UseUser";
+import { useUser } from "@/hooks/useUser";
 
 export function ProtectedRoute() {
   const { data, isPending } = useUser();

@@ -1,11 +1,11 @@
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import PasswordField from "@/components/auth/PasswordField"
-import { useSignUp } from "@/hooks/UseSignUp"
+import { useSignUp } from "@/hooks/useSignUp"
 import AuthFormWrap from "@/components/auth/AuthFormWrap"
 import SubmitButton from "@/components/auth/SubmitButton"
 import EmailField from "@/components/auth/EmailField"
-import { signUpSchema, type SignUpSchema } from "@/lib/signUpSchema"
+import { signUpSchema, type SignUpSchema } from "@/lib/schemas/signUpSchema"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 

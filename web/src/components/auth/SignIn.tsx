@@ -1,12 +1,12 @@
 import { FieldGroup } from "@/components/ui/field"
-import { useSignIn } from "@/hooks/UseSignIn"
+import { useSignIn } from "@/hooks/useSignIn"
 import PasswordField from "@/components/auth/PasswordField"
 import SubmitButton from "@/components/auth/SubmitButton"
 import EmailField from "@/components/auth/EmailField"
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import AuthFormWrap from "./AuthFormWrap"
-import { signInSchema, type SignInSchema } from "@/lib/signInSchema"
+import { signInSchema, type SignInSchema } from "@/lib/schemas/signInSchema"
 
 function SignIn() {
     const { mutate, isPending } = useSignIn();

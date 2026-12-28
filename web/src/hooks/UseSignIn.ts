@@ -10,7 +10,7 @@ export function useSignIn() {
     return useMutation({
         mutationFn: signIn,
         onSuccess: () => {
-            queryClient.removeQueries({ queryKey: ["user"] })
+            queryClient.clear();
             navigate("/", { replace: true })
         },
         onError: (error) => {

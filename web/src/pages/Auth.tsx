@@ -1,6 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import SignIn from "../../components/auth/SignIn"
-import SignUp from "../../components/auth/SignUp"
+import SignIn from "@/components/auth/SignIn"
+import SignUp from "@/components/auth/SignUp"
 import { Card, CardHeader } from "@/components/ui/card"
 import logo from "@/assets/cascaio-logo.svg"
 import { Marker, MarkerContent } from "@/components/ui/marker"

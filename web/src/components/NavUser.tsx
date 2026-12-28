@@ -1,11 +1,11 @@
 import {
     ChevronsUpDown,
+    RectangleEllipsis,
     UserPen,
 } from "lucide-react"
 
 import {
     Avatar,
-    AvatarFallback,
     AvatarImage,
 } from "@/components/ui/avatar"
 import {
@@ -48,7 +48,6 @@ export function NavUser({ user, }: {
                         >
                             <Avatar className="h-8 w-8 rounded-lg">
                                 <AvatarImage src={avatar} alt={user.name} />
-                                <AvatarFallback className="rounded-lg">CN</AvatarFallback>
                             </Avatar>
                             <div className="grid flex-1 text-left text-sm leading-tight">
                                 <span className="truncate font-medium capitalize">{user.name}</span>
@@ -76,6 +75,10 @@ export function NavUser({ user, }: {
                             <DropdownMenuItem className="cursor-pointer">
                                 <UserPen />
                                 Editar Informações
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="cursor-pointer">
+                                <RectangleEllipsis />
+                                Redefinir Senha
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />

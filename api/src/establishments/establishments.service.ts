@@ -7,6 +7,17 @@ export class EstablishmentsService {
     constructor(private prismaService: PrismaService) { }
 
     async get(userId: number) {
+        const establishment = await this.prismaService.establishment.findMany({
+            where: {
+                userId
+            },
+            select: { id: true, name: true }
+        })
+        
+        return establishment;
+    }
+
+    async getAllInfo(userId: number) {
         const [found, expenses, incomes] = await Promise.all([
             this.prismaService.establishment.findMany({
                 where: { userId },
@@ -40,6 +51,20 @@ export class EstablishmentsService {
         }));
 
         return establishments;
+    }
+
+    async getById(userId: number, id: number) {
+        await this.establishmentOwner(id, userId, "Você não tem permissão para acessar esse registro.")
+
+        const establishment = await this.prismaService.establishment.findUnique({
+            where: {
+                userId,
+                id
+            },
+            select: { id: true, name: true }
+        })
+        
+        return establishment;
     }
 
     async create(userId: number, data: EstablishmentDTO) {

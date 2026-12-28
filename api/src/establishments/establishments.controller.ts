@@ -9,12 +9,29 @@ import { AuthenticatedRequest } from '../auth/dto/auth.js';
 export class EstablishmentsController {
     constructor(private readonly establishmentsService: EstablishmentsService) { }
 
-    @Get()
+    @Get("")
     async get(
         @Req() req: AuthenticatedRequest
     ) {
-        const idUser = <number>req.user.id;
-        return await this.establishmentsService.get(idUser);
+        const userId = <number>req.user.id;
+        return await this.establishmentsService.get(userId);
+    }
+
+    @Get("/info")
+    async getAllInfo(
+        @Req() req: AuthenticatedRequest
+    ) {
+        const userId = <number>req.user.id;
+        return await this.establishmentsService.getAllInfo(userId);
+    }
+
+    @Get(":id")
+    async getById(
+        @Param('id') id: number,
+        @Req() req: AuthenticatedRequest
+    ) {
+        const userId = <number>req.user.id;
+        return await this.establishmentsService.getById(userId, id);
     }
 
     @Post()
@@ -22,8 +39,8 @@ export class EstablishmentsController {
         @Req() req: AuthenticatedRequest,
         @Body() body: EstablishmentDTO
     ) {
-        const idUser = <number>req.user.id;
-        await this.establishmentsService.create(idUser, body);
+        const userId = <number>req.user.id;
+        await this.establishmentsService.create(userId, body);
     }
 
     @Patch(":id")
@@ -33,8 +50,8 @@ export class EstablishmentsController {
         @Req() req: AuthenticatedRequest,
         @Body() body: EstablishmentDTO
     ) {
-        const idUser = <number>req.user.id;
-        await this.establishmentsService.update(id, idUser, body);
+        const userId = <number>req.user.id;
+        await this.establishmentsService.update(id, userId, body);
     }
 
     @Delete(":id")
@@ -43,8 +60,8 @@ export class EstablishmentsController {
         @Param('id') id: number,
         @Req() req: AuthenticatedRequest
     ) {
-        const idUser = <number>req.user.id;
-        await this.establishmentsService.delete(id, idUser);
+        const userId = <number>req.user.id;
+        await this.establishmentsService.delete(id, userId);
     }
 }
 

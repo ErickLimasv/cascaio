@@ -22,7 +22,7 @@ function SignUp() {
 
     return (
         <AuthFormWrap handleSubmit={handleSubmit(submitHandler)}>
-            <FieldGroup>
+            <FieldGroup className="gap-5">
                 <Field>
                     <FieldLabel htmlFor="name">Nome <span className="text-destructive">*</span></FieldLabel>
                     <Input

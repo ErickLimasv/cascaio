@@ -1,32 +1,87 @@
 import type { ExpenseResponse } from "@/services/expenses";
 import type { IncomeResponse } from "@/services/incomes";
 
-const incomeLabels = { SALARY: "Salário", EXTRA_INCOME: "Renda extra", OTHER: "Outros" };
+
+function totals() {
+    return { income: 0, expense: 0, essential: 0, optional: 0, reserve: 0 };
+}
+
+export function budgetLimits(salary: number) {
+    const essential = Math.round(salary * 0.6);
+    const reserve = Math.round(salary * 0.1);
+    return { essential, optional: salary - essential - reserve, reserve };
+}
 
 export function financialPeriod(date: Date, expenses: ExpenseResponse[], incomes: IncomeResponse[], annual = false) {
-    const year = date.getFullYear();
-    const month = date.getMonth();
-    const period = annual ? String(year) : `${year}-${String(month + 1).padStart(2, "0")}`;
-    const entries = [
-        ...expenses.map(item => ({ ...item, category: item.expenseType.name, incoming: false })),
-        ...incomes.map(item => ({ ...item, category: incomeLabels[item.incomeType], incoming: true })),
-    ].filter(item => item.date.startsWith(period)).sort((a, b) => b.date.localeCompare(a.date));
-
+    const start = date.getFullYear() * 12 + (annual ? 0 : date.getMonth());
+    const end = start + (annual ? 12 : 1);
+    const total = totals();
+    const months = Array.from({ length: 12 }, (_, index) => ({
+        ...totals(),
+        label: new Date(2000, index).toLocaleString("pt-BR", { month: "short" }).replace(".", ""),
+        types: new Map<string, number>(),
+        bills: new Map<string, number>(),
+    }));
+    const stores = new Map<number, { label: string; essential: number; optional: number }>();
     const groups = new Map<string, number>();
+    const billNames = new Set<string>();
 
-    let income = 0;
-    let expense = 0;
-    for (const item of entries) {
+    for (const item of incomes) {
+        const [year, month] = item.date.split("-").map(Number);
+        const index = year * 12 + month - 1;
+        if (index < start || index >= end) continue;
+        const cents = Math.round(Number(item.amount) * 100);
+        total.income += cents;
+        months[month - 1].income += cents;
+    }
+
+    for (const item of expenses) {
+        const [year, month] = item.date.split("-").map(Number);
+        const purchase = year * 12 + month - 1;
+        const count = item.installmentCount || 1;
         const amount = Math.round(Number(item.amount) * 100);
-        if (item.incoming) {
-            income += amount;
-        } else {
-            expense += amount;
-            groups.set(item.category, (groups.get(item.category) ?? 0) + amount);
+        const type = item.expenseType.name;
+        const store = item.establishment;
+
+        // A primeira parcela entra no mês da compra. As primeiras recebem os centavos restantes.
+        for (let i = Math.max(0, start - purchase); i < count && purchase + i < end; i++) {
+            const row = months[(purchase + i) % 12];
+            const cents = Math.floor(amount / count) + (i < amount % count ? 1 : 0);
+            if (!cents) continue;
+            if (item.classification === "RESERVE") {
+                total.reserve += cents;
+                row.reserve += cents;
+                continue;
+            }
+
+            const key = item.classification === "ESSENTIAL" ? "essential" : "optional";
+            total[key] += cents;
+            row[key] += cents;
+            total.expense += cents;
+            row.expense += cents;
+            groups.set(type, (groups.get(type) ?? 0) + cents);
+            row.types.set(type, (row.types.get(type) ?? 0) + cents);
+
+            if (["conta", "mensalidade"].includes(type.trim().toLowerCase())) {
+                const name = store?.name ?? "Sem estabelecimento";
+                billNames.add(name);
+                row.bills.set(name, (row.bills.get(name) ?? 0) + cents);
+            }
+            if (store) {
+                const entry = stores.get(store.id) ?? { label: store.name, essential: 0, optional: 0 };
+                entry[key] += cents;
+                stores.set(store.id, entry);
+            }
         }
     }
-    return { income, expense, entries, groups };
+
+    const ranking = [...stores.values()]
+        .sort((a, b) => (b.essential + b.optional) - (a.essential + a.optional))
+        .slice(0, 10);
+    return { ...total, months, groups, billNames, ranking };
 }
+
+export type FinancialPeriod = ReturnType<typeof financialPeriod>;
 
 export function comparison(current: number, previous: number, monthly = false) {
     const reference = monthly ? "mês anterior" : "período anterior";

@@ -23,7 +23,6 @@ import { useDeleteExpense, useExpenses } from "@/hooks/useExpenses";
 import {
   Ellipsis,
   Plus,
-  Receipt,
   SquarePen,
   Trash,
 } from "lucide-react";
@@ -73,15 +72,12 @@ function Expenses() {
     <ExpenseDialog expense={expenseToEdit} onCloseEdit={() => setExpenseToEdit(null)}>
       <TableViewLayout
         condition={expenses?.length > 0}
-        markerContent={
-          <>
-            <Receipt className="size-5 stroke-2" /> Gastos
-          </>
-        }
+        markerContent="Gastos"
 
         search={search}
         onSearch={setSearch}
-        count={filtered.length}
+        rows={filtered}
+        filterKey={JSON.stringify([search, filters, classification, expenseType])}
         onClear={hasFilters ? clearFilters : undefined}
         filters={
           <MovementTableFilters filters={filters} onChange={setFilters} establishments={establishmentOptions(expenses)}>
@@ -98,81 +94,79 @@ function Expenses() {
         emptyStateImage={emptyStateImage}
         emptyStateTitle="Nenhum gasto por aqui ainda..."
         emptyStateDescription="Inclua os seus gastos para ver onde o seu dinheiro está indo."
-        addAction={<Button className="px-5" onClick={() => navigate("/gastos/adicionar")}>Incluir gasto <Plus /></Button>}
+        addAction={<Button size="xl" onClick={() => navigate("/gastos/adicionar")}><Plus /> Incluir gasto</Button>}
       >
-        <div className="flex flex-col gap-4">
-          <div className="ledger-table">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-center">Descrição</TableHead>
-                  <TableHead className="text-center">Valor</TableHead>
-                  <TableHead className="text-center">Parcelas</TableHead>
-                  <TableHead className="text-center">Data</TableHead>
-                  <TableHead className="text-center">Estabelecimento</TableHead>
-                  <TableHead className="text-center">Classificação</TableHead>
-                  <TableHead className="text-center">Tipo</TableHead>
-                  <TableHead className="text-center"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((item) => (
-                  <TableRow key={item.id} className="text-center">
-                    <TableCell data-label="Descrição" className="capitalize text-mist-400">
-                      {item.description || "—"}
-                    </TableCell>
-                    <TableCell data-label="Valor" className={expenseClassifications[item.classification].valueColor}>
-                      {Number(item.amount).toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL",
-                      })}
-                    </TableCell>
-                    <TableCell data-label="Parcelas" className="text-mist-400">
-                      {item.installmentCount ?? "-"}
-                    </TableCell>
-                    <TableCell data-label="Data" className="capitalize text-mist-400">
-                      {new Date(item.date).toLocaleDateString("pt-BR", { timeZone: "UTC" })}
-                    </TableCell>
+        {items => (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Descrição</TableHead>
+                <TableHead>Estabelecimento</TableHead>
+                <TableHead>Valor</TableHead>
+                <TableHead>Parcelas</TableHead>
+                <TableHead>Tipo</TableHead>
+                <TableHead>Classificação</TableHead>
+                <TableHead>Data</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell data-label="Descrição" className="capitalize text-gray-400">
+                    {item.description || "—"}
+                  </TableCell>
                     <TableCell data-label="Estabelecimento" className="uppercase text-xs">
                       {item.establishment?.name || "—"}
                     </TableCell>
-                    <TableCell data-label="Classificação">
-                      <ExpenseClassificationBadge classification={item.classification} />
-                    </TableCell>
-                    <TableCell data-label="Tipo" className="capitalize">
-                      <Badge variant="outline" className="bg-mist-800 border-mist-700">
-                        {item.expenseType.name}
-                      </Badge>
-                    </TableCell>
-                    <TableCell data-label="">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          render={
-                            <Button variant="ghost" className="size-8">
-                              <Ellipsis />
-                              <span className="sr-only">Mais opções</span>
-                            </Button>
-                          }
-                        />
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => setExpenseToEdit(item)}>
-                            <SquarePen />
-                            Editar
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem variant="destructive" onClick={() => setSelected(item)}>
-                            <Trash />
-                            Excluir
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
+                  <TableCell data-label="Valor" className={expenseClassifications[item.classification].valueColor}>
+                    {Number(item.amount).toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}
+                  </TableCell>
+                  <TableCell data-label="Parcelas" className="text-gray-400">
+                    {item.installmentCount ?? "-"}
+                  </TableCell>
+                  <TableCell data-label="Tipo" className="capitalize">
+                    <Badge variant="outline" className="bg-gray-800 border-gray-700">
+                      {item.expenseType.name}
+                    </Badge>
+                  </TableCell>
+                  <TableCell data-label="Classificação">
+                    <ExpenseClassificationBadge classification={item.classification} />
+                  </TableCell>
+                  <TableCell data-label="Data" className="capitalize text-gray-400">
+                    {new Date(item.date).toLocaleDateString("pt-BR", { timeZone: "UTC" })}
+                  </TableCell>
+                  <TableCell data-label="">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button variant="ghost" className="size-8">
+                            <Ellipsis />
+                            <span className="sr-only">Mais opções</span>
+                          </Button>
+                        }
+                      />
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => setExpenseToEdit(item)}>
+                          <SquarePen />
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={() => setSelected(item)}>
+                          <Trash />
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </TableViewLayout>
       {selected && (
         <DeleteDialog

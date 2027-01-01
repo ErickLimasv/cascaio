@@ -1,23 +1,27 @@
+import PageHeader from "@/components/PageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function ChartsSkeleton() {
     return (
         <>
-            <div className="page-title">
-                <h1>Gráficos</h1>
+            <PageHeader title="Gráficos">
                 <Skeleton className="h-11 w-56" />
-            </div>
+            </PageHeader>
             <div role="status">
                 <span className="sr-only">Carregando gráficos…</span>
-                <Skeleton className="mb-4 h-5 w-64 max-w-full" />
-                <div className="metrics comparisons">
+                <div className="mb-5 grid gap-5 min-[540px]:grid-cols-2">
                     <Skeleton className="h-40 rounded-2xl" />
                     <Skeleton className="h-40 rounded-2xl" />
                 </div>
-                <div className="analysis-grid">
-                    <Skeleton className="h-72 rounded-2xl" />
-                    <Skeleton className="h-72 rounded-2xl" />
+                <Skeleton className="mb-4 h-6 w-44" />
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    {[1, 2, 3, 4].map(item => <Skeleton key={item} className="h-36 rounded-2xl" />)}
                 </div>
+                <div className="mt-9 mb-5 flex items-center justify-between">
+                    <Skeleton className="h-7 w-40" />
+                    <Skeleton className="h-11 w-36" />
+                </div>
+                <Skeleton className="h-80 rounded-2xl" />
             </div>
         </>
     );

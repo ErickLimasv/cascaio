@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Ellipsis, HandCoins, Plus, SquarePen, Trash } from "lucide-react";
+import { Ellipsis, Plus, SquarePen, Trash } from "lucide-react";
 import LedgerSkeleton from "@/components/loading/LedgerSkeleton";
 import TableViewLayout from "@/layout/TableViewLayout";
 import LedgerCombobox from "@/components/LedgerCombobox";
@@ -63,11 +63,12 @@ function Incomes() {
     <>
       <TableViewLayout
         condition={incomes?.length > 0}
-        markerContent={<><HandCoins className="size-5 stroke-2" /> Ganhos</>}
+        markerContent="Ganhos"
 
         search={search}
         onSearch={setSearch}
-        count={filtered.length}
+        rows={filtered}
+        filterKey={JSON.stringify([search, filters, incomeType])}
         onClear={hasFilters ? clearFilters : undefined}
         filters={
           <MovementTableFilters filters={filters} onChange={setFilters} establishments={establishmentOptions(incomes)}>
@@ -80,71 +81,69 @@ function Incomes() {
         emptyStateImage={emptyStateImage}
         emptyStateTitle="Nenhum ganho por aqui ainda..."
         emptyStateDescription="Inclua os seus ganhos para acompanhar o dinheiro que está entrando."
-        addAction={<Button className="px-5" onClick={() => navigate("/ganhos/adicionar")}>Incluir ganho <Plus /></Button>}
+        addAction={<Button size="xl" onClick={() => navigate("/ganhos/adicionar")}><Plus /> Incluir ganho</Button>}
       >
-        <div className="flex flex-col gap-4">
-          <div className="ledger-table">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-center">Descrição</TableHead>
-                  <TableHead className="text-center">Estabelecimento</TableHead>
-                  <TableHead className="text-center">Valor</TableHead>
-                  <TableHead className="text-center">Data</TableHead>
-                  <TableHead className="text-center">Tipo</TableHead>
-                  <TableHead className="text-center"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((item) => (
-                  <TableRow key={item.id} className="text-center">
-                    <TableCell data-label="Descrição" className="capitalize text-mist-400">
-                      {item.description || "—"}
-                    </TableCell>
-                    <TableCell data-label="Estabelecimento" className="uppercase text-xs">
-                      {item.establishment?.name || "—"}
-                    </TableCell>
-                    <TableCell data-label="Valor" className="capitalize text-green-300">
-                      {Number(item.amount).toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL",
-                      })}
-                    </TableCell>
-                    <TableCell data-label="Data" className="capitalize text-mist-400">
-                      {new Date(item.date).toLocaleDateString("pt-BR", { timeZone: "UTC" })}
-                    </TableCell>
+        {items => (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Descrição</TableHead>
+                <TableHead>Estabelecimento</TableHead>
+                <TableHead>Tipo</TableHead>
+                <TableHead>Valor</TableHead>
+                <TableHead>Data</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell data-label="Descrição" className="capitalize text-gray-400">
+                    {item.description || "—"}
+                  </TableCell>
+                  <TableCell data-label="Estabelecimento" className="uppercase text-xs">
+                    {item.establishment?.name || "—"}
+                  </TableCell>
                     <TableCell data-label="Tipo" className="capitalize">
                       <IncomeTypeBadge type={item.incomeType} />
                     </TableCell>
-                    <TableCell data-label="">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          render={
-                            <Button variant="ghost" className="size-8">
-                              <Ellipsis />
-                              <span className="sr-only">Mais opções</span>
-                            </Button>
-                          }
-                        />
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => setEditing(item)}>
-                            <SquarePen />
-                            Editar
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem variant="destructive" onClick={() => setSelected(item)}>
-                            <Trash />
-                            Excluir
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
+                  <TableCell data-label="Valor" className="capitalize text-green-300">
+                    {Number(item.amount).toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}
+                  </TableCell>
+                  <TableCell data-label="Data" className="capitalize text-gray-400">
+                    {new Date(item.date).toLocaleDateString("pt-BR", { timeZone: "UTC" })}
+                  </TableCell>
+                  <TableCell data-label="">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button variant="ghost" className="size-8">
+                            <Ellipsis />
+                            <span className="sr-only">Mais opções</span>
+                          </Button>
+                        }
+                      />
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => setEditing(item)}>
+                          <SquarePen />
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={() => setSelected(item)}>
+                          <Trash />
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </TableViewLayout>
       {(adding || editing) && (
         <IncomeDialog

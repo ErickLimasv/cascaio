@@ -21,7 +21,7 @@ function SignIn() {
 
     return (
         <AuthFormWrap handleSubmit={handleSubmit(submitHandler)}>
-            <FieldGroup>
+            <FieldGroup className="gap-5">
                 <EmailField register={register("email")} formError={errors.email?.message} />
                 <PasswordField register={register("password")} formError={errors.password?.message} />
 

@@ -86,7 +86,7 @@ function IncomeDialog({ income, onClose }: { income?: IncomeResponse, onClose: (
                             <div className="flex flex-wrap gap-2">
                                 {Object.entries(incomeTypes).map(([value, { label, icon: Icon, tone, selectedTone }]) => (
                                     <Label key={value} className={cn(
-                                        "relative min-h-9 cursor-pointer rounded-md border px-3 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:cursor-not-allowed has-disabled:opacity-50",
+                                        "relative min-h-10.5 flex-1 cursor-pointer justify-center whitespace-nowrap capitalize has-checked:inset-ring has-checked:inset-ring-white/25 rounded-md border px-3 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:cursor-not-allowed has-disabled:opacity-50",
                                         tone,
                                         selectedTone,
                                     )}>

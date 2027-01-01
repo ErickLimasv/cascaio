@@ -15,9 +15,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Ellipsis, Plus, SquarePen, Store, Trash } from "lucide-react";
+import { Ellipsis, Plus, SquarePen, Trash } from "lucide-react";
 import LedgerSkeleton from "@/components/loading/LedgerSkeleton";
 import TableViewLayout from "@/layout/TableViewLayout";
+import LedgerDatePicker from "@/components/LedgerDatePicker";
 import LedgerCombobox from "@/components/LedgerCombobox";
 import { matchesSearch } from "@/lib/ledgerFilters";
 
@@ -29,7 +30,13 @@ import { useDeleteEstablishment, useEstablishmentsInfo } from "@/hooks/useEstabl
 import type { EstablishmentResponse } from "@/services/establishments";
 
 function Establishments() {
-  const { data: establishments, isPending } = useEstablishmentsInfo();
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  // O navegador envia anos parciais como 0002 e 0020 durante a digitação.
+  const incomplete = [from, to].some(date => date && !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(date));
+  const inverted = !!from && !!to && from > to;
+  const { data: establishments = [], isPending, isPlaceholderData, isError, refetch } =
+    useEstablishmentsInfo(from, to, !incomplete && !inverted);
   const { mutate: remove, isPending: isDeleting } = useDeleteEstablishment();
   const [selected, setSelected] = useState<EstablishmentResponse | null>(null);
   const navigate = useNavigate();
@@ -39,8 +46,7 @@ function Establishments() {
 
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("name");
-  if (isPending) return <LedgerSkeleton title="Estabelecimentos" />;
-  if (!establishments) return <p role="alert">Não foi possível carregar os estabelecimentos.</p>;
+  if (isPending && !from && !to) return <LedgerSkeleton title="Estabelecimentos" />;
 
   const filtered = establishments.filter(item => matchesSearch(search, item.name)).sort((a, b) => {
     const byName = a.name.localeCompare(b.name, "pt-BR");
@@ -54,8 +60,10 @@ function Establishments() {
     }
   });
 
-  const hasFilters = search !== "" || sort !== "name";
+  const hasFilters = search !== "" || sort !== "name" || !!from || !!to;
   function clearFilters() {
+    setFrom("");
+    setTo("");
     setSearch("");
     setSort("name");
   }
@@ -63,98 +71,106 @@ function Establishments() {
   return (
     <>
       <TableViewLayout
-        condition={establishments.length > 0}
-        markerContent={
-          <>
-            <Store className="size-5 stroke-2" /> Estabelecimentos
-          </>
-        }
+        condition={establishments.length > 0 || isError || !!from || !!to}
+        markerContent="Estabelecimentos"
 
         search={search}
         onSearch={setSearch}
-        count={filtered.length}
+        rows={inverted ? [] : filtered}
+        status={incomplete ? (
+          <p role="status" className="py-4 text-sm text-muted-foreground">Complete o ano com quatro dígitos.</p>
+        ) : isError ? (
+          <div role="alert" className="flex flex-wrap items-center gap-3 py-4 text-sm">
+            Não foi possível carregar os estabelecimentos.
+            <Button variant="outline" onClick={() => refetch()}>Tentar novamente</Button>
+          </div>
+        ) : isPlaceholderData || (isPending && !inverted) ? (
+          <p role="status" className="py-4 text-sm text-muted-foreground">Atualizando totais…</p>
+        ) : null}
+        filterKey={JSON.stringify([search, sort, from, to])}
         onClear={hasFilters ? clearFilters : undefined}
         filters={
-          <LedgerCombobox label="Ordenar por" value={sort} onChange={setSort} options={[
-            { value: "name", label: "Nome (A–Z)" },
-            { value: "name-desc", label: "Nome (Z–A)" },
-            { value: "largest-expense", label: "Maior total de gastos" },
-            { value: "smallest-expense", label: "Menor total de gastos" },
-            { value: "largest-income", label: "Maior total de ganhos" },
-            { value: "smallest-income", label: "Menor total de ganhos" },
-          ]} />
+          <>
+            <LedgerDatePicker from={from} to={to} onChange={(start, end) => { setFrom(start); setTo(end); }} />
+            <LedgerCombobox label="Ordenar por" value={sort} onChange={setSort} options={[
+              { value: "name", label: "Nome (A–Z)" },
+              { value: "name-desc", label: "Nome (Z–A)" },
+              { value: "largest-expense", label: "Maior total de gastos" },
+              { value: "smallest-expense", label: "Menor total de gastos" },
+              { value: "largest-income", label: "Maior total de ganhos" },
+              { value: "smallest-income", label: "Menor total de ganhos" },
+            ]} />
+          </>
         }
         emptyStateImage={emptyStateImage}
         emptyStateTitle="Nenhum estabelecimento por aqui ainda..."
         emptyStateDescription="Inclua os estabelecimentos que você mais compra ou recebe dinheiro para ter um controle melhor das finanças."
-        addAction={<Button className="px-5" onClick={() => navigate("/estabelecimentos/adicionar")}>Adicionar estabelecimento <Plus /></Button>}
+        addAction={<Button size="xl" onClick={() => navigate("/estabelecimentos/adicionar")}><Plus /> Adicionar estabelecimento</Button>}
       >
-        <div className="flex flex-col gap-4">
-          <div className="ledger-table">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-center">Nome</TableHead>
-                  <TableHead className="text-center">Total de Gastos</TableHead>
-                  <TableHead className="text-center">Total de Ganhos</TableHead>
-                  <TableHead className="text-center"></TableHead>
+        {items => (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nome</TableHead>
+                <TableHead>Total de Gastos</TableHead>
+                <TableHead>Total de Ganhos</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell data-label="Nome" className="uppercase text-white text-xs">
+                    {item.name}
+                  </TableCell>
+                  <TableCell data-label="Total de Gastos"
+                    className={
+                      item.totalExpenses > 0 ? "text-rose-300" : "text-gray-500"
+                    }
+                  >
+                    {item.totalExpenses.toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}
+                  </TableCell>
+                  <TableCell data-label="Total de Ganhos"
+                    className={
+                      item.totalIncomes > 0 ? "text-green-300" : "text-gray-500"
+                    }
+                  >
+                    {Number(item.totalIncomes).toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}
+                  </TableCell>
+                  <TableCell data-label="">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button variant="ghost" className="size-8">
+                            <Ellipsis />
+                            <span className="sr-only">Mais opções</span>
+                          </Button>
+                        }
+                      />
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => navigate(`/estabelecimentos/editar/${item.id}`)}>
+                          <SquarePen />
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={() => setSelected(item)}>
+                          <Trash />
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((item) => (
-                  <TableRow key={item.id} className="text-center">
-                    <TableCell data-label="Nome" className="uppercase text-white text-xs">
-                      {item.name}
-                    </TableCell>
-                    <TableCell data-label="Total de Gastos"
-                      className={
-                        item.totalExpenses > 0 ? "text-rose-300" : "text-mist-500"
-                      }
-                    >
-                      {item.totalExpenses.toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL",
-                      })}
-                    </TableCell>
-                    <TableCell data-label="Total de Ganhos"
-                      className={
-                        item.totalIncomes > 0 ? "text-green-300" : "text-mist-500"
-                      }
-                    >
-                      {Number(item.totalIncomes).toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL",
-                      })}
-                    </TableCell>
-                    <TableCell data-label="">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          render={
-                            <Button variant="ghost" className="size-8">
-                              <Ellipsis />
-                              <span className="sr-only">Mais opções</span>
-                            </Button>
-                          }
-                        />
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => navigate(`/estabelecimentos/editar/${item.id}`)}>
-                            <SquarePen />
-                            Editar
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem variant="destructive" onClick={() => setSelected(item)}>
-                            <Trash />
-                            Excluir
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </TableViewLayout>
       {(adding || editing) && (
         <EstablishmentDialog

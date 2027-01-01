@@ -1,73 +1,59 @@
+import { Info } from "lucide-react";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { useState } from "react";
+import PageHeader from "@/components/PageHeader";
 import PeriodSelector from "@/components/PeriodSelector";
-import MovementChart from "@/components/MovementChart";
-import ExpenseDistribution from "@/components/ExpenseDistribution";
+import AnnualCharts from "@/components/AnnualCharts";
+import BudgetCards from "@/components/BudgetCards";
 import ChartsSkeleton from "@/components/loading/ChartsSkeleton";
 import ComparisonCard from "@/components/ComparisonCard";
 import { useFinancialPeriod } from "@/hooks/useFinancialPeriod";
+import { useUser } from "@/hooks/useUser";
 
 function Charts() {
-    const [date, setDate] = useState(() => new Date());
-    const [annual, setAnnual] = useState(false);
-    const { current, previous, previousDate, isError } = useFinancialPeriod(date, annual);
+    const [month, setMonth] = useState(() => new Date());
+    const [year, setYear] = useState(() => new Date());
+    const { current, previous, annual, isError } = useFinancialPeriod(month, year);
+    const { data: user } = useUser();
 
-    if (isError) return <p>Não foi possível carregar os lançamentos.</p>;
-    if (!current || !previous || !previousDate) return <ChartsSkeleton />;
+    if (isError) return <p role="alert">Não foi possível carregar os lançamentos.</p>;
+    if (!current || !previous || !annual || !user) return <ChartsSkeleton />;
 
-    const year = date.getFullYear();
-    const month = date.getMonth();
-    const days = new Date(year, month + 1, 0).getDate();
-    const bars = [];
-    if (annual) {
-        for (let i = 0; i < 12; i++) {
-            const label = new Date(year, i).toLocaleString("pt-BR", { month: "short" }).replace(".", "");
-            bars.push({ label, income: 0, expense: 0 });
-        }
-    } else {
-        for (let start = 1; start <= days; start += 5) {
-            const end = Math.min(start + 4, days);
-            const label = start === end ? String(start) : `${start}–${end}`;
-            bars.push({ label, income: 0, expense: 0 });
-        }
-    }
-
-
-    for (const item of current.entries) {
-        const amount = Math.round(Number(item.amount) * 100);
-        const index = annual ? Number(item.date.slice(5, 7)) - 1 : Math.floor((Number(item.date.slice(8, 10)) - 1) / 5);
-        if (item.incoming) bars[index].income += amount;
-        else bars[index].expense += amount;
-    }
-
-    function periodName(value: Date) {
-        if (annual) return String(value.getFullYear());
-        return value.toLocaleString("pt-BR", { month: "long", year: "numeric" });
-    }
-
+    const salary = Math.round(Number(user.netSalary ?? 0) * 100);
     return (
-        <div className="overview">
-            <div className="page-title">
-                <h1>Gráficos</h1>
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="period-mode">
-                        <button aria-pressed={!annual} onClick={() => setAnnual(false)}>Mensal</button>
-                        <button aria-pressed={annual} onClick={() => setAnnual(true)}>Anual</button>
-                    </div>
-                    <PeriodSelector date={date} annual={annual} onChange={setDate} />
-                </div>
+        <>
+            <PageHeader title="Gráficos">
+                <PeriodSelector date={month} annual={false} onChange={setMonth} />
+            </PageHeader>
+            <div className="mb-5 grid gap-5 min-[540px]:grid-cols-2">
+                <ComparisonCard title="Ganhos" current={current.income} previous={previous.income} />
+                <ComparisonCard title="Gastos" current={current.expense} previous={previous.expense} />
             </div>
-            <div key={annual ? "annual" : "monthly"} className="motion-safe:animate-fade-slide-in">
-                <h2 className="comparison-title">{periodName(date)} em comparação com {periodName(previousDate)}</h2>
-                <div className="metrics comparisons">
-                    <ComparisonCard title="Ganhos" current={current.income} previous={previous.income} />
-                    <ComparisonCard title="Gastos" current={current.expense} previous={previous.expense} />
-                </div>
-                <div className="analysis-grid">
-                    <MovementChart bars={bars} annual={annual} />
-                    <ExpenseDistribution groups={current.groups} expense={current.expense} />
-                </div>
+            <div className="mb-4 flex items-center gap-1">
+                <h2 className="text-lg font-semibold">Divisão do salário</h2>
+                <Popover>
+                    <PopoverTrigger aria-label="Para que servem esses cards?"
+                        className="grid size-8 place-items-center rounded-full text-gray-400 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                        <Info size={17} />
+                    </PopoverTrigger>
+                    <PopoverContent align="start" className="w-80 max-w-[calc(100vw-2rem)] text-sm">
+                        <PopoverTitle>Para que servem esses cards?</PopoverTitle>
+                        <p>Esses cards ajudam você a planejar quanto gastar e quanto guardar por mês. A regra 60-30-10 divide seu salário líquido em três partes.</p>
+                        <ul className="space-y-1">
+                            <li><strong className="text-emerald-300">60%</strong> para gastos essenciais.</li>
+                            <li><strong className="text-rose-300">30%</strong> para gastos não essenciais.</li>
+                            <li><strong className="text-blue-300">10%</strong> para guardar na reserva.</li>
+                        </ul>
+                    </PopoverContent>
+                </Popover>
             </div>
-        </div>
+            <BudgetCards salary={salary} current={current} />
+            <div className="mt-9 mb-5 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-2xl font-semibold tracking-tight">Análise anual</h2>
+                <PeriodSelector date={year} annual onChange={setYear} />
+            </div>
+            <AnnualCharts annual={annual} salary={salary} />
+        </>
     );
 }
 

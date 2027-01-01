@@ -14,7 +14,7 @@ function LoadingScreen() {
                 <div className="flex h-[84px] items-center border-b px-6">
                     <Skeleton className="h-5 w-36" />
                 </div>
-                <div className="workspace-content space-y-6">
+                <div className="mx-auto max-w-[1510px] px-[clamp(18px,3.5vw,64px)] pt-6 pb-15 sm:pt-9 space-y-6">
                     <Skeleton className="h-10 w-40" />
                     <Skeleton className="h-64 w-full rounded-2xl" />
                 </div>

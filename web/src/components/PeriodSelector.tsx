@@ -16,11 +16,11 @@ function PeriodSelector({ date, annual, onChange }: PeriodSelectorProps) {
     }
 
     return (
-        <div className="period">
-            <button aria-label="Período anterior" onClick={() => changePeriod(-1)}><ChevronLeft /></button>
+        <div className="flex items-center gap-2 rounded-xl border bg-card text-sm [&_svg]:size-4 [&_svg]:text-muted-foreground">
+            <button className="px-2.5 py-3 hover:[&_svg]:text-primary" aria-label={annual ? "Ano anterior" : "Mês anterior"} onClick={() => changePeriod(-1)}><ChevronLeft /></button>
             <CalendarDays />
-            <span>{annual ? year : date.toLocaleString("pt-BR", { month: "long", year: "numeric" })}</span>
-            <button aria-label="Próximo período" onClick={() => changePeriod(1)}><ChevronRight /></button>
+            <span className="min-w-[90px] text-center first-letter:uppercase">{annual ? year : date.toLocaleString("pt-BR", { month: "long", year: "numeric" })}</span>
+            <button className="px-2.5 py-3 hover:[&_svg]:text-primary" aria-label={annual ? "Próximo ano" : "Próximo mês"} onClick={() => changePeriod(1)}><ChevronRight /></button>
         </div>
     );
 }

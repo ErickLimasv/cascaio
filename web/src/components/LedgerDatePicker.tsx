@@ -1,50 +1,33 @@
-import { useId, useState } from "react";
-import { format, parseISO } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { CalendarDays } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Input } from "@/components/ui/input";
 
 type LedgerDatePickerProps = {
-    label: string;
-    value: string;
-    onChange: (value: string) => void;
-    invalid?: boolean;
+    from: string;
+    to: string;
+    onChange: (from: string, to: string) => void;
 };
 
-function LedgerDatePicker({ label, value, onChange, invalid }: LedgerDatePickerProps) {
-    const id = useId();
-    const [open, setOpen] = useState(false);
-    const selected = value ? parseISO(value) : undefined;
+const fieldStyle = "flex min-w-0 flex-1 basis-[calc(50%_-_6px)] flex-col gap-1.5 text-[13px] text-muted-foreground sm:flex-none sm:w-40";
+const inputStyle = "h-9 rounded-lg bg-[#171b29] text-sm text-foreground scheme-dark dark:bg-[#171b29]";
+
+function LedgerDatePicker({ from, to, onChange }: LedgerDatePickerProps) {
+    const invalid = !!from && !!to && from > to;
 
     return (
-        <div className="ledger-filter">
-            <label htmlFor={id}>{label}</label>
-            <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger render={<Button id={id} type="button" variant="outline" className="date-trigger" aria-invalid={invalid} />}>
-                    {selected ? format(selected, "dd/MM/yyyy") : "Selecionar data"}
-                    <CalendarDays aria-hidden="true" />
-                </PopoverTrigger>
-                <PopoverContent align="start" className="w-auto gap-1 p-1">
-                    <Calendar
-                        mode="single"
-                        locale={ptBR}
-                        selected={selected}
-                        defaultMonth={selected}
-                        onSelect={date => {
-                            onChange(date ? format(date, "yyyy-MM-dd") : "");
-                            setOpen(false);
-                        }}
-                    />
-                    {selected && (
-                        <Button type="button" variant="ghost" size="sm" onClick={() => { onChange(""); setOpen(false); }}>
-                            Limpar data
-                        </Button>
-                    )}
-                </PopoverContent>
-            </Popover>
-        </div>
+        <>
+            <label className={fieldStyle}>
+                Data inicial
+                <Input type="date" className={inputStyle} value={from} max={to || undefined}
+                    aria-invalid={invalid} onChange={event => onChange(event.target.value, to)} />
+            </label>
+            <label className={fieldStyle}>
+                Data final
+                <Input type="date" className={inputStyle} value={to} min={from || undefined}
+                    aria-invalid={invalid} onChange={event => onChange(from, event.target.value)} />
+            </label>
+            {invalid && <p className="order-last w-full text-sm text-destructive" role="alert">
+                A data inicial deve ser anterior ou igual à data final.
+            </p>}
+        </>
     );
 }
 

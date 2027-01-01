@@ -1,36 +1,38 @@
+import { Pie, PieChart } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { formatMoney } from "@/lib/formatMoney";
+import ChartPanel from "./ChartPanel";
 
-const colors = ["#76a5ff", "#52ddad", "#ffab71", "#ff7895", "#76dfef"];
+type Slice = { name: string; value: number; fill: string };
 
-type ExpenseDistributionProps = {
-    groups: Map<string, number>;
-    expense: number;
-};
-
-function ExpenseDistribution({ groups, expense }: ExpenseDistributionProps) {
-    const categories = [...groups].sort((a, b) => b[1] - a[1]);
-    if (categories.length > 5) {
-        const rest = categories.splice(4);
-        categories.push(["Demais tipos", rest.reduce((sum, [, value]) => sum + value, 0)]);
-    }
-    let offset = 0;
-    const segments = categories.map(([, value], i) => {
-        const start = offset;
-        offset += value / expense * 100;
-        return `${colors[i]} ${start}% ${offset}%`;
-    });
+function ExpenseDistribution({ title, slices, note }: { title: string; slices: Slice[]; note?: string }) {
+    const data = slices.filter(item => item.value > 0);
+    const total = data.reduce((sum, item) => sum + item.value, 0);
 
     return (
-        <section className="surface distribution">
-            <h2>Gastos por tipo</h2>
-            <div className="ring-chart" style={{ background: expense ? `conic-gradient(${segments.join(",")})` : undefined }}>
-                <strong>{formatMoney(expense)}</strong>
-            </div>
-            {categories.map(([category, value], i) => (
-                <div className="category" key={category}><i style={{ background: colors[i] }} />{category}<span>{formatMoney(value)}</span></div>
-            ))}
-            {!expense && <p>Sem gastos neste período</p>}
-        </section>
+        <ChartPanel title={title} empty={!total}>
+            <ChartContainer config={{ value: { label: title } }} className="h-48 w-full">
+                <PieChart>
+                    <Pie data={data} dataKey="value" nameKey="name" innerRadius={61} outerRadius={88}
+                        stroke="var(--card)" strokeWidth={2} />
+                    <ChartTooltip content={<ChartTooltipContent hideLabel formatter={(value, name) => (
+                        <>{name} <strong>{formatMoney(Number(value))}</strong></>
+                    )} />} />
+                </PieChart>
+            </ChartContainer>
+            <ul className="mt-3 space-y-2 text-sm text-gray-300">
+                {data.map(item => (
+                    <li key={item.name} className="flex items-center gap-2">
+                        <i className="size-2 shrink-0 rounded-full" style={{ backgroundColor: item.fill }} />
+                        {item.name}
+                        <span className="ml-auto tabular-nums">
+                            {(item.value / total).toLocaleString("pt-BR", { style: "percent", maximumFractionDigits: 2 })}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+            {note && <p className="mt-3 text-sm text-rose-300">{note}</p>}
+        </ChartPanel>
     );
 }
 

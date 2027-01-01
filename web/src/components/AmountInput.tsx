@@ -8,7 +8,7 @@ function AmountInput({ value, onChange, ...props }: Omit<ComponentProps<"input">
     const decimals = value.split(",")[1];
     return (
         <InputGroup>
-            <label htmlFor="amount" className="flex h-full w-full cursor-text items-center px-2.5 text-sm tabular-nums">
+            <label htmlFor="amount" className="flex w-full cursor-text items-baseline px-2.5 text-base md:text-sm tabular-nums">
                 <span aria-hidden="true" className="mr-1">R$</span>
                 <InputGroupInput
                     {...props}
@@ -18,7 +18,7 @@ function AmountInput({ value, onChange, ...props }: Omit<ComponentProps<"input">
                     autoComplete="off"
                     placeholder="0"
                     required
-                    className="w-auto min-w-[1ch] flex-none [field-sizing:content] px-0 tabular-nums"
+                    className="h-auto w-auto min-w-[1ch] flex-none [field-sizing:content] p-0 placeholder:text-inherit tabular-nums"
                     onChange={(event) => {
                         const entered = event.target.value.replace(/^R\$\s*/, "").trim();
                         const value = entered.includes(",") ? entered.replace(/\./g, "") : entered.replace(".", ",");

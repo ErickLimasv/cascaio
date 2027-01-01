@@ -12,6 +12,7 @@ export type SignUpRequest = {
 }
 
 export type User = {
+    netSalary: string | null,
     name: string,
     email: string
 }
@@ -39,4 +40,9 @@ export async function updateName(name: string) {
 export async function logout() {
     const { data } = await api.post<User>("/auth/logout")
     return data
+}
+
+export async function updateSalary(netSalary: number) {
+    const { data } = await api.patch<User>("/auth/salary", { netSalary });
+    return data;
 }

@@ -16,8 +16,8 @@ function SignUp() {
         resolver: zodResolver(signUpSchema)
     })
 
-    function submitHandler(data: SignUpSchema) {
-        mutate(data)
+    function submitHandler({ name, email, password }: SignUpSchema) {
+        mutate({ name, email, password })
     }
 
     return (
@@ -27,6 +27,7 @@ function SignUp() {
                     <FieldLabel htmlFor="name">Nome <span className="text-destructive">*</span></FieldLabel>
                     <Input
                         {...register("name")}
+                        id="name"
                         type="text"
                         placeholder="Digite o seu nome"
                         aria-invalid={!!errors.name?.message}
@@ -38,7 +39,8 @@ function SignUp() {
 
                 <EmailField register={register("email")} formError={errors.email?.message} />
 
-                <PasswordField register={register("password")} formError={errors.password?.message} />
+                <PasswordField register={register("password")} formError={errors.password?.message} newPassword />
+                <PasswordField register={register("confirmPassword")} formError={errors.confirmPassword?.message} newPassword />
 
                 <SubmitButton text="Cadastrar-se" isPending={isPending} />
             </FieldGroup>

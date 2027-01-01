@@ -1,15 +1,10 @@
 import z from "zod";
+import { profileNameSchema } from "./profileNameSchema";
 
 const MENSAGEM_SENHA_FRACA = "A senha deve conter letras maiúsculas, minúsculas, números e caractere especial.";
 
 export const signUpSchema = z.object({
-    name: z
-        .string()
-        .trim()
-        .toLowerCase()
-        .min(1, "O nome é um campo obrigatório.")
-        .min(3, "O nome tem que ter no mínimo 3 caracteres.")
-        .max(150, "O nome tem que ter menos de 150 caracteres."),
+    name: profileNameSchema,
     email: z.
         email("Digite um email válido."),
     password: z
@@ -20,7 +15,11 @@ export const signUpSchema = z.object({
         .regex(/[a-z]/, MENSAGEM_SENHA_FRACA)
         .regex(/[A-Z]/, MENSAGEM_SENHA_FRACA)
         .regex(/[0-9]/, MENSAGEM_SENHA_FRACA)
-        .regex(/[^A-Za-z0-9]/, MENSAGEM_SENHA_FRACA)
+        .regex(/[^A-Za-z0-9]/, MENSAGEM_SENHA_FRACA),
+    confirmPassword: z.string().trim().min(1, "Confirme a sua senha.")
+}).refine(data => data.password === data.confirmPassword, {
+    message: "As senhas não coincidem.",
+    path: ["confirmPassword"]
 })
 
 export type SignUpSchema = z.infer<typeof signUpSchema>;

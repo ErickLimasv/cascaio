@@ -5,7 +5,7 @@ function AuthFormWrap(
     { children, handleSubmit }: { children: ReactNode, handleSubmit: any}
 ) {
     return (
-        <form className="animate-fade-slide-in" onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit} noValidate className="animate-fade-slide-in">
             {children}
 
             <Toaster />

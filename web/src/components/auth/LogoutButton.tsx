@@ -10,8 +10,8 @@ function LogoutButton() {
     }
 
     return (
-        <DropdownMenuItem className="cursor-pointer bg-destructive/65 focus:bg-destructive/50" onClick={handleClick}>
-            <LogOut data-icon="inline-start" /> {isPending ? "Carregando..." : "Logout"} 
+        <DropdownMenuItem variant="destructive" onClick={handleClick}>
+            <LogOut data-icon="inline-start" /> {isPending ? "Carregando..." : "Sair"} 
         </DropdownMenuItem>
     )
 }

@@ -27,15 +27,15 @@
       <circle cx="236" cy="159" r="3.5"/><circle cx="252" cy="164" r="3.5"/><circle cx="240" cy="176" r="5"/>
     </g>
 
-    <g class="centro">
-      <rect x="99" y="76" width="82" height="72" rx="14" fill="#ffd5a4"/>
-      <path d="M106 56H174Q181 56 184 62L192 86H88L96 62Q99 56 106 56Z" fill="#10B981"/>
-      <path d="M116 56H132L129.6 86H108.8ZM148 56H164L171.2 86H150.4Z" fill="#A7F3D0"/>
-      <path d="M88 86a10.4 11 0 0 0 20.8 0ZM129.6 86a10.4 11 0 0 0 20.8 0ZM171.2 86a10.4 11 0 0 0 20.8 0Z" fill="#10B981"/>
-      <path d="M108.8 86a10.4 11 0 0 0 20.8 0ZM150.4 86a10.4 11 0 0 0 20.8 0Z" fill="#A7F3D0"/>
-      <path d="M112 148V119a11 11 0 0 1 22 0V148Z" fill="#F59E6B"/>
-      <circle cx="128" cy="130" r="2" fill="#B45309"/>
-      <rect x="143" y="108" width="27" height="23" rx="8" fill="#87c7ff"/>
-    </g>
+    <g class="centro"><g transform="translate(38 35) scale(0.65)">
+      <rect x="77" y="55" width="161" height="123" rx="16" fill="#b9dfff"/>
+      <rect x="176" y="91" width="46" height="87" rx="5" fill="#25518e"/>
+      <rect x="184" y="99" width="30" height="39" rx="3" fill="#84c7ff"/>
+      <circle cx="211" cy="150" r="3" fill="#ffc85b"/>
+      <rect x="94" y="94" width="67" height="49" rx="4" fill="#549edc"/>
+      <path d="M93 27H222Q231 27 235 34L250 64H65L80 34Q84 27 93 27Z" fill="#438ff6"/>
+      <path d="M65 64h37a18.5 18.5 0 0 1-37 0M139 64h37a18.5 18.5 0 0 1-37 0M213 64h37a18.5 18.5 0 0 1-37 0" fill="#357bda"/>
+      <path d="M113 27h30l-4 37a18.5 18.5 0 0 1-37 0ZM173 27h30l10 37a18.5 18.5 0 0 1-37 0Z" fill="#f1f8ff"/>
+    </g></g>
   </g>
 </svg>

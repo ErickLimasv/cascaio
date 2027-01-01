@@ -31,6 +31,11 @@ export async function getUser() {
     return data
 }
 
+export async function updateName(name: string) {
+    const { data } = await api.patch<User>("/auth/name", { name });
+    return data;
+}
+
 export async function logout() {
     const { data } = await api.post<User>("/auth/logout")
     return data

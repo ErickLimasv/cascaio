@@ -1,40 +1,42 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import SignIn from "@/components/auth/SignIn"
-import SignUp from "@/components/auth/SignUp"
-import { Card, CardHeader } from "@/components/ui/card"
-import logo from "@/assets/cascaio-logo.svg"
-import { Marker, MarkerContent } from "@/components/ui/marker"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import SignIn from "@/components/auth/SignIn";
+import SignUp from "@/components/auth/SignUp";
+import logo from "@/assets/cascaio-logo.svg";
+import { Nfc } from "lucide-react";
+import { useState } from "react";
 
 function Auth() {
+    const [tab, setTab] = useState("login");
     return (
-        <div className="flex my-20 justify-center p-3">
-            <Card className="w-full max-w-sm px-4">
-                <CardHeader className="flex flex-row gap-4 items-center justify-center">
-                    <img src={logo} className="size-10 shrink-0" />
-                    <span className="text-lg font-medium">Cascaio</span>
-                </CardHeader>
-
-                <Marker variant="separator">
-                    <MarkerContent className="capitalize">Faça Login para continuar</MarkerContent>
-                </Marker>
-
-                <Tabs defaultValue="login">
-                    <TabsList className="w-full justify-between">
-                        <TabsTrigger value="login">Login</TabsTrigger>
-                        <TabsTrigger value="cadastro">Cadastrar-se</TabsTrigger>
-                    </TabsList>
-                    <div className="p-1 mt-4 mb-3">
-                        <TabsContent value="login">
-                            <SignIn />
-                        </TabsContent>
-                        <TabsContent value="cadastro">
-                            <SignUp />
-                        </TabsContent>
+        <main className="auth">
+            <section className="auth-panel motion-safe:animate-fade-slide-in">
+                <div className="auth-art">
+                    <div className="brand"><img src={logo} alt="" />Cascaio</div>
+                    <div className="cards-art" aria-hidden="true">
+                        <div className="bank-card back-card" />
+                        <div className="bank-card front-card">
+                            <div><img src={logo} alt="" />Cascaio<Nfc /></div>
+                            <i />
+                            <span>••••　••••　••••　{new Date().getFullYear()}</span>
+                        </div>
                     </div>
-                </Tabs>
-            </Card>
-        </div>
-    )
+                    <h2>Suas finanças,<br /><em>em um só lugar.</em></h2>
+                </div>
+                <div className="auth-form">
+                    <div className="brand"><img src={logo} alt="" />Cascaio</div>
+                    <h1>{tab === "login" ? "Boas-vindas" : "Crie sua conta"}</h1>
+                    <Tabs value={tab} onValueChange={setTab}>
+                        <TabsList className="w-full">
+                            <TabsTrigger value="login">Login</TabsTrigger>
+                            <TabsTrigger value="cadastro">Cadastrar-se</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="login" className="motion-safe:data-active:animate-fade-slide-in"><SignIn /></TabsContent>
+                        <TabsContent value="cadastro" className="motion-safe:data-active:animate-fade-slide-in"><SignUp /></TabsContent>
+                    </Tabs>
+                </div>
+            </section>
+        </main>
+    );
 }
 
-export default Auth
+export default Auth;

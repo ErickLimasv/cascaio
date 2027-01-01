@@ -1,7 +1,6 @@
 import { addToastError } from "@/lib/addToastError";
 import { createEstablishment, deleteEstablishment, getEstablishmentById, getEstablishments, getEstablishmentsInfo, updateEstablishment, type EstablishmentRequest } from "@/services/establishments";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
 
 export function useEstablishmentsInfo() {
     return useQuery({
@@ -11,10 +10,11 @@ export function useEstablishmentsInfo() {
     });
 }
 
-export function useEstablishments() {
+export function useEstablishments(enabled = true) {
     return useQuery({
         queryKey: ["establishments"],
         queryFn: getEstablishments,
+        enabled,
         retry: false,
     });
 }
@@ -27,46 +27,45 @@ export function useEstablishmentById(id: number) {
     });
 }
 
+
+function useRefreshEstablishments() {
+    const queryClient = useQueryClient();
+
+    return () => Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["establishments"] }),
+        queryClient.invalidateQueries({ queryKey: ["establishmentsInfo"] }),
+        queryClient.invalidateQueries({ queryKey: ["establishmentById"] }),
+        queryClient.invalidateQueries({ queryKey: ["incomes"] }),
+        queryClient.invalidateQueries({ queryKey: ["expenses"] }),
+    ]);
+}
+
 export function useCreateEstablishment() {
-    const navigate = useNavigate()
+    const refreshEstablishments = useRefreshEstablishments();
 
     return useMutation({
         mutationFn: createEstablishment,
-        onSuccess: () => {
-            navigate("/estabelecimentos", { replace: true })
-        },
-        onError: (error) => {
-            addToastError(error)
-        },
-    })
+        onSuccess: refreshEstablishments,
+        onError: addToastError,
+    });
 }
 
 export function useUpdateEstablishment() {
-    const navigate = useNavigate()
+    const refreshEstablishments = useRefreshEstablishments();
 
     return useMutation({
-        mutationFn: ({ id, body }: {id: number, body: EstablishmentRequest}) => updateEstablishment(id, body),
-        onSuccess: () => {
-            navigate("/estabelecimentos", { replace: true })
-        },
-        onError: (error) => {
-            addToastError(error)
-        },
-    })
+        mutationFn: ({ id, body }: { id: number, body: EstablishmentRequest }) => updateEstablishment(id, body),
+        onSuccess: refreshEstablishments,
+        onError: addToastError,
+    });
 }
 
 export function useDeleteEstablishment() {
-    const navigate = useNavigate()
-    const queryClient = useQueryClient()
+    const refreshEstablishments = useRefreshEstablishments();
 
     return useMutation({
         mutationFn: deleteEstablishment,
-        onSuccess: () => {
-            queryClient.removeQueries({ queryKey: ["establishmentsInfo"] })
-            navigate("/estabelecimentos", { replace: true })
-        },
-        onError: (error) => {
-            addToastError(error)
-        },
-    })
+        onSuccess: refreshEstablishments,
+        onError: addToastError,
+    });
 }

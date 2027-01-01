@@ -7,11 +7,12 @@ function EmailField({ register, formError }: { register: any, formError: string 
             <FieldLabel htmlFor="email">Email <span className="text-destructive">*</span></FieldLabel>
             <Input
                 {...register}
+                id="email"
                 type="email"
-                placeholder="Digite o seu email (Ex: exemplo@gmail.com)"
+                placeholder="seu@email.com"
                 aria-invalid={!!formError}
                 required 
-                autoComplete="off"
+                autoComplete="email"
             />
             {formError && <FieldError>{formError}</FieldError>}
         </Field>

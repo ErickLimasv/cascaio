@@ -1,6 +1,6 @@
 import { Controller, Post, Body, Get, HttpStatus, HttpCode, UseGuards, Req, Delete, Param, Patch, Res } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
-import { SignInDTO, SignUpDTO, AuthenticatedRequest, UpdateNameDTO } from './dto/auth.js';
+import { SignInDTO, SignUpDTO, AuthenticatedRequest, UpdateSalaryDTO, UpdateNameDTO } from './dto/auth.js';
 import { AuthGuard } from './auth.guard.js';
 import { AdminGuard } from './admin.guard.js';
 import type { CookieOptions, Response } from "express";
@@ -54,6 +54,12 @@ export class AuthController {
     @Patch("name")
     async updateName(@Req() request: AuthenticatedRequest, @Body() body: UpdateNameDTO) {
         return this.authService.updateName(request.user.id, body.name);
+    }
+
+    @UseGuards(AuthGuard)
+    @Patch("salary")
+    async updateSalary(@Req() request: AuthenticatedRequest, @Body() body: UpdateSalaryDTO) {
+        return this.authService.updateSalary(request.user.id, body.netSalary);
     }
 
     @UseGuards(AuthGuard, AdminGuard)

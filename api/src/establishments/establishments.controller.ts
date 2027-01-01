@@ -1,6 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { EstablishmentsService } from './establishments.service.js';
-import { EstablishmentDTO } from './dto/establishments.js';
+import { EstablishmentDTO, EstablishmentPeriodDTO } from './dto/establishments.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { AuthenticatedRequest } from '../auth/dto/auth.js';
 
@@ -19,10 +19,11 @@ export class EstablishmentsController {
 
     @Get("/info")
     async getAllInfo(
+        @Query() period: EstablishmentPeriodDTO,
         @Req() req: AuthenticatedRequest
     ) {
         const userId = <number>req.user.id;
-        return await this.establishmentsService.getAllInfo(userId);
+        return await this.establishmentsService.getAllInfo(userId, period);
     }
 
     @Get(":id")

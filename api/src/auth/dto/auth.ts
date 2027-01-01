@@ -1,6 +1,6 @@
 import { UserRole } from '@prisma/client';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, IsNotEmpty, Length, IsStrongPassword } from "class-validator";
+import { IsNumber, Min, Max, IsEmail, IsString, IsNotEmpty, Length, IsStrongPassword } from "class-validator";
 
 export class SignUpDTO {
     @Transform(({value}) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
@@ -60,4 +60,11 @@ export class AuthenticatedRequest {
         email: string;
         role: UserRole
     }
+}
+
+export class UpdateSalaryDTO {
+    @IsNumber({ maxDecimalPlaces: 2 })
+    @Min(0.01, { message: "Informe um salário maior que zero." })
+    @Max(99999999.99)
+    netSalary: number;
 }

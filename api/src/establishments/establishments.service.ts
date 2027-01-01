@@ -1,6 +1,6 @@
-import { ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { EstablishmentDTO } from './dto/establishments.js';
+import { EstablishmentDTO, EstablishmentPeriodDTO } from './dto/establishments.js';
 
 @Injectable()
 export class EstablishmentsService {
@@ -17,7 +17,15 @@ export class EstablishmentsService {
         return establishment;
     }
 
-    async getAllInfo(userId: number) {
+    async getAllInfo(userId: number, { from, to }: EstablishmentPeriodDTO = {}) {
+        if (from && to && from > to) {
+            throw new BadRequestException("A data inicial deve ser anterior ou igual à data final.");
+        }
+        const date = {
+            gte: from ? new Date(from) : undefined,
+            lte: to ? new Date(to) : undefined,
+        };
+
         const [found, expenses, incomes] = await Promise.all([
             this.prismaService.establishment.findMany({
                 where: { userId },
@@ -26,12 +34,12 @@ export class EstablishmentsService {
             }),
             this.prismaService.expense.groupBy({
                 by: ["establishmentId"],
-                where: { userId },
+                where: { userId, date },
                 _sum: { amount: true },
             }),
             this.prismaService.income.groupBy({
                 by: ["establishmentId"],
-                where: { userId },
+                where: { userId, date },
                 _sum: { amount: true },
             }),
         ]);

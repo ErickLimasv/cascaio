@@ -56,7 +56,7 @@ export class AuthService {
     async getProfile(id: number) {
         const user = await this.prismaService.user.findUnique({
             where: { id },
-            select: { name: true, email: true },
+            select: { name: true, email: true, netSalary: true },
         });
         if (!user) throw new UnauthorizedException("Usuário não encontrado.");
         return user;
@@ -67,7 +67,15 @@ export class AuthService {
         return this.prismaService.user.update({
             where: { id },
             data: { name },
-            select: { name: true, email: true },
+            select: { name: true, email: true, netSalary: true },
+        });
+    }
+
+    async updateSalary(id: number, netSalary: number) {
+        return this.prismaService.user.update({
+            where: { id },
+            data: { netSalary },
+            select: { name: true, email: true, netSalary: true },
         });
     }
 

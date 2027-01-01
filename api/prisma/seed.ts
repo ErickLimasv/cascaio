@@ -6,16 +6,15 @@ const prisma = new PrismaClient();
 const expensesTypes = [
     "Alimentação",
 	"Transporte",
-	"Moradia",
+	"Mercado",
 	"Saúde",
-	"Lazer",
+	"Gasto Pessoal",
 	"Educação",
-    "Casa e Utilidades",
-    "Eletrônicos / Tecnologia",
-	"Assinaturas",
-	"Vestuário",
-    "Reserva",
+    "Conta",
+    "Mensalidade",
+	"Farmácia",
 	"Outros",
+    "Reserva"
 ]
 
 async function main() {

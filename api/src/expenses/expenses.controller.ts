@@ -6,6 +6,7 @@ import {
     HttpCode,
     HttpStatus,
     Param,
+    ParseIntPipe,
     Patch,
     Post,
     Req,
@@ -14,9 +15,7 @@ import {
 import { ExpensesService } from './expenses.service.js';
 import { AuthenticatedRequest } from '../auth/dto/auth.js';
 import { AuthGuard } from '../auth/auth.guard.js';
-import { ExpensesDTO } from './dto/expenses.js';
-
-type UpdateExpenseInput = Partial<ExpensesDTO>;
+import { ExpensesDTO, UpdateExpenseDTO } from './dto/expenses.js';
 
 @UseGuards(AuthGuard)
 @Controller('expenses')
@@ -43,9 +42,9 @@ export class ExpensesController {
     @Patch(':id')
     @HttpCode(HttpStatus.OK)
     async update(
-        @Param('id') id: number,
+        @Param('id', ParseIntPipe) id: number,
         @Req() req: AuthenticatedRequest,
-        @Body() body: UpdateExpenseInput,
+        @Body() body: UpdateExpenseDTO,
     ) {
         const userId = <number>req.user.id;
         await this.expensesService.update(id, userId, body);

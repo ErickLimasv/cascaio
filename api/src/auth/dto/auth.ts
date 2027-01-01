@@ -46,6 +46,13 @@ export class SignInDTO {
     password: string;
 }
 
+export class UpdateNameDTO {
+    @Transform(({ value }) => typeof value === "string" ? value.trim().toLowerCase() : value)
+    @IsString({ message: "Digite um nome válido." })
+    @Length(3, 150, { message: "O nome deve ter entre 3 e 150 caracteres." })
+    name: string;
+}
+
 export class AuthenticatedRequest {
     user: {
         id: number;

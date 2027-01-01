@@ -1,8 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { IncomesDTO } from './dto/incomes.js';
-
-type UpdateIncomeInput = Partial<IncomesDTO>;
+import { IncomesDTO, UpdateIncomeDTO } from './dto/incomes.js';
 
 @Injectable()
 export class IncomesService {
@@ -43,7 +41,7 @@ export class IncomesService {
         });
     }
 
-    async update(id: number, userId: number, data: UpdateIncomeInput) {
+    async update(id: number, userId: number, data: UpdateIncomeDTO) {
         await this.incomeOwner(id, userId, "Você não tem permissão para editar esse registro.")
 
         if (data.establishmentId) await this.establishmentExists(data.establishmentId, userId);

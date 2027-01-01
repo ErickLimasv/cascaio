@@ -1,10 +1,8 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { IncomesService } from './incomes.service.js';
 import { AuthenticatedRequest } from '../auth/dto/auth.js';
-import { IncomesDTO } from './dto/incomes.js';
+import { IncomesDTO, UpdateIncomeDTO } from './dto/incomes.js';
 import { AuthGuard } from '../auth/auth.guard.js';
-
-type UpdateIncomeInput = Partial<IncomesDTO>;
 
 @UseGuards(AuthGuard)
 @Controller('incomes')
@@ -29,9 +27,9 @@ export class IncomesController {
     @Patch(":id")
     @HttpCode(HttpStatus.OK)
     async update(
-        @Param('id') id: number,
+        @Param('id', ParseIntPipe) id: number,
         @Req() req: AuthenticatedRequest,
-        @Body() body: UpdateIncomeInput
+        @Body() body: UpdateIncomeDTO
     ) {
         const userId = await <number>req.user.id;
         await this.incomesService.update(id, userId, body)
@@ -40,7 +38,7 @@ export class IncomesController {
     @Delete(":id")
     @HttpCode(HttpStatus.OK)
     async delete(
-        @Param('id') id: number,
+        @Param('id', ParseIntPipe) id: number,
         @Req() req: AuthenticatedRequest
     ) {
         const userId = await <number>req.user.id;

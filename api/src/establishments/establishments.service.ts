@@ -79,7 +79,7 @@ export class EstablishmentsService {
     }
 
     async update(id: number, userId: number, data: EstablishmentDTO) {
-        await this.establishmentAlredyExists(userId, data.name, "Esse estabelecimento já está cadastrado.")
+        await this.establishmentAlredyExists(userId, data.name, "Esse estabelecimento já está cadastrado.", id)
         await this.establishmentOwner(id, userId, "Você não tem permissão para editar esse registro.")
 
         await this.prismaService.establishment.update({
@@ -102,7 +102,7 @@ export class EstablishmentsService {
         })
     }
 
-    private async establishmentAlredyExists(userId: number, name: string, message: string) {
+    private async establishmentAlredyExists(userId: number, name: string, message: string, currentId?: number) {
         const establishmentAlredyExists = await this.prismaService.establishment.findUnique({
             where: {
                 userId_name: {
@@ -113,7 +113,7 @@ export class EstablishmentsService {
             select: { id: true, userId: true, name: true }
         })
 
-        if (establishmentAlredyExists) throw new ConflictException(message)
+        if (establishmentAlredyExists && establishmentAlredyExists.id !== currentId) throw new ConflictException(message)
     }
 
     private async establishmentOwner(id: number, userId: number, message: string) {

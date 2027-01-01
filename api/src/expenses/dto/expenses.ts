@@ -1,6 +1,7 @@
 import { IsDateString, IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, Length } from "class-validator";
 import { Transform } from "class-transformer";
 import { ExpenseClassification } from "@prisma/client";
+import { PartialType } from "@nestjs/mapped-types";
 
 export class BaseFinancialEntryDTO {
     @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
@@ -39,3 +40,5 @@ export class ExpensesDTO extends BaseFinancialEntryDTO {
     @IsNotEmpty({ message: "Escolha um tipo de gasto." })
     expenseTypeId: number
 }
+
+export class UpdateExpenseDTO extends PartialType(ExpensesDTO, { skipNullProperties: false }) {}

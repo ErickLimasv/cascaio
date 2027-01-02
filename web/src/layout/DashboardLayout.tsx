@@ -1,5 +1,5 @@
 import { NavLink, Link, Outlet, useLocation, useOutletContext } from "react-router-dom";
-import { ChartNoAxesCombined, ChevronRight, ShoppingBag, HandCoins, Store, Plus, PanelLeft, Wallet, ReceiptText } from "lucide-react";
+import { ChartNoAxesCombined, ChevronRight, ShoppingBag, HandCoins, Store, Plus, PanelLeft, Wallet, ReceiptText, MessageSquareHeart, ExternalLink } from "lucide-react";
 import { Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarProvider } from "@/components/ui/sidebar";
 import { useSidebar } from "@/hooks/useSidebar";
 import { NavUser } from "@/components/NavUser";
@@ -39,6 +39,20 @@ function Navigation({ user }: { user: { name: string; email: string } }) {
                     <Link to="/gastos/adicionar" className={linkStyle}><ShoppingBag className="text-table-negative" />Incluir gasto<Plus className="ml-auto w-4! opacity-60" /></Link>
                     <Link to="/ganhos/adicionar" className={linkStyle}><HandCoins className="text-table-positive" />Incluir ganho<Plus className="ml-auto w-4! opacity-60" /></Link>
                 </nav>
+                <div className="mt-auto">
+                    <a
+                        href="https://docs.google.com/forms/d/e/1FAIpQLSdGaNaeihHRjoWQzX9-nRqH1_Tdbng2I_PCzsxNhClyperpzg/viewform?usp=publish-editor"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={linkStyle}
+                        onClick={() => setOpenMobile(false)}
+                    >
+                        <MessageSquareHeart aria-hidden="true" className="size-[19px] text-primary" />
+                        Dar Feedback
+                        <span className="sr-only"> (Google Forms, abre em nova aba)</span>
+                        <ExternalLink aria-hidden="true" className="ml-auto size-4 opacity-60" />
+                    </a>
+                </div>
             </SidebarContent>
             <SidebarFooter className="border-t p-4">
                 <NavUser user={user} />

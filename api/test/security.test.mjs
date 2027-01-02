@@ -52,6 +52,20 @@ before(async () => {
 });
 after(async () => app?.close());
 
+test('API hardening applies to authenticated and rejected requests', async () => {
+  for (const cookie of [null, sessions[0]]) {
+    const req = api.get('/auth');
+    if (cookie) req.set('Cookie', cookie);
+    const res = await req.expect(cookie ? 200 : 401)
+      .expect('X-Content-Type-Options', 'nosniff')
+      .expect('X-Frame-Options', 'DENY')
+      .expect('Content-Security-Policy', /frame-ancestors 'none'/)
+      .expect('Referrer-Policy', 'no-referrer')
+      .expect('Cache-Control', 'no-store');
+    assert.equal(res.headers['x-powered-by'], undefined);
+  }
+});
+
 for (const resource of ['expenses', 'incomes', 'establishments']) {
   test(resource + ' isolates two authenticated accounts', async () => {
     for (const [i, cookie] of sessions.entries()) {

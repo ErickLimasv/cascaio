@@ -1,15 +1,23 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import type { Express, NextFunction, Request, Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 
 export function configureHttp(app: INestApplication) {
+  app.use(helmet({
+    strictTransportSecurity: process.env.NODE_ENV === 'production'
+      ? { maxAge: 86400, includeSubDomains: false } : false,
+    xFrameOptions: { action: 'deny' },
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+    },
+  }));
   app.enableCors({ origin: process.env.CORS_ORIGIN ?? false, credentials: true });
   app.use(cookieParser());
   app.use((_req: Request, res: Response, next: NextFunction) => {
-    res.removeHeader('X-Powered-By');
     res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
     next();
   });
   const server: Express = app.getHttpAdapter().getInstance();

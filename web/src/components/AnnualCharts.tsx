@@ -1,3 +1,4 @@
+import { expenseTypeColor } from "@/lib/expenseTypeColors";
 import { formatMoney } from "@/lib/formatMoney";
 import type { FinancialPeriod } from "@/lib/financialPeriod";
 import ExpenseDistribution from "./ExpenseDistribution";
@@ -6,7 +7,6 @@ import MovementChart from "./MovementChart";
 const green = "#52ddad";
 const red = "#ff8195";
 const blue = "#80b9ff";
-const colors = [blue, green, "#ffab71", red, "#76dfef", "#c4a2ff", "#ffd275"];
 const classification = {
     essential: { label: "Essencial", color: green },
     optional: { label: "Não essencial", color: red },
@@ -19,8 +19,8 @@ const movements = {
 function AnnualCharts({ annual, salary }: { annual: FinancialPeriod; salary: number }) {
     const { months, groups, billNames, ranking } = annual;
     const remaining = annual.income - annual.expense;
-    const types = [...groups].sort((a, b) => b[1] - a[1]).map(([name, value], i) => ({
-        name, value, fill: colors[i] ?? `hsl(${i * 137.5 % 360} 65% 68%)`,
+    const types = [...groups].sort((a, b) => b[1] - a[1]).map(([name, value]) => ({
+        name, value, fill: expenseTypeColor(name),
     }));
     const bills = [...billNames].map((name, i) => ({
         name, fill: `hsl(214 82% ${48 + 35 * i / billNames.size}%)`,

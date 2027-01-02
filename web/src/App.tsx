@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+import NotFoundSkeleton from "./components/loading/NotFoundSkeleton";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import Auth from "./pages/Auth";
@@ -6,6 +8,8 @@ import Charts from "./pages/Charts";
 import Expenses from "./pages/expense/Expenses";
 import Incomes from "./pages/income/Incomes";
 import Establishments from "./pages/establishment/Establishments";
+
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 function App() {
 
@@ -28,7 +32,11 @@ function App() {
           </Route>
         </Route>
 
-        <Route path="*" element={<h1>404</h1>} />
+        <Route path="*" element={
+          <Suspense fallback={<NotFoundSkeleton />}>
+            <NotFound />
+          </Suspense>
+        } />
       </Routes>
     </BrowserRouter>
   )

@@ -1,3 +1,4 @@
+import { expenseTypeColor } from "@/lib/expenseTypeColors";
 import emptyStateImage from "@/assets/sem-gastos.svg";
 import ExpenseClassificationBadge from "@/components/ExpenseClassificationBadge";
 import { expenseClassifications } from "@/lib/expenseClassifications";
@@ -129,7 +130,7 @@ function Expenses() {
                     {item.installmentCount ?? "-"}
                   </TableCell>
                   <TableCell data-label="Tipo" className="capitalize">
-                    <Badge variant="outline" className="bg-gray-800 border-gray-700">
+                    <Badge variant="outline" className="bg-gray-800 border-gray-700" style={{ backgroundColor: expenseTypeColor(item.expenseType.name) + '1A', borderColor: expenseTypeColor(item.expenseType.name) + '66', color: 'rgba(255,255,255,85%)' }}>
                       {item.expenseType.name}
                     </Badge>
                   </TableCell>

@@ -37,12 +37,12 @@ function Charts() {
                         <Info size={17} />
                     </PopoverTrigger>
                     <PopoverContent align="start" className="w-80 max-w-[calc(100vw-2rem)] text-sm">
-                        <PopoverTitle>Para que servem esses cards?</PopoverTitle>
-                        <p>Esses cards ajudam você a planejar quanto gastar e quanto guardar por mês. A regra 60-30-10 divide seu salário líquido em três partes.</p>
+                        <PopoverTitle className="text-gray-400">Para que servem esses cards?</PopoverTitle>
+                        <p>Esses cards ajudam você a planejar quanto gastar e quanto guardar por mês. A regra 60-30-10 divide seu salário líquido em três partes:</p>
                         <ul className="space-y-1">
-                            <li><strong className="text-emerald-300">60%</strong> para gastos essenciais.</li>
-                            <li><strong className="text-rose-300">30%</strong> para gastos não essenciais.</li>
-                            <li><strong className="text-blue-300">10%</strong> para guardar na reserva.</li>
+                            <li><strong className="text-emerald-300">60%</strong> - Para gastos essenciais.</li>
+                            <li><strong className="text-rose-300">30%</strong> - Para gastos não essenciais.</li>
+                            <li><strong className="text-blue-300">10%</strong> - Para guardar na reserva.</li>
                         </ul>
                     </PopoverContent>
                 </Popover>

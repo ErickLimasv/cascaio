@@ -18,6 +18,7 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      BEHIND_CADDY: "true"
       PORT: "3000"
       CORS_ORIGIN: https://cascaio.cloud
       SECRET_KEY: ${SECRET_KEY:?}

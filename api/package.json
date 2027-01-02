@@ -16,7 +16,7 @@
     "start:prod": "node dist/main",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
-    "test:http": "npm run build && node --test test/http.test.mjs",
+    "test:http": "npm run build && node --test test/http.test.mjs test/security.test.mjs",
     "test:pagination": "npm run build && node --test test/pagination.test.mjs",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
@@ -39,6 +39,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
+    "express-rate-limit": "^8.7.6",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },

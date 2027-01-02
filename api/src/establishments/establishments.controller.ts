@@ -1,68 +1,81 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { TableQueryDTO } from '../common/table-query.js';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { EstablishmentsService } from './establishments.service.js';
-import { EstablishmentDTO, EstablishmentPeriodDTO } from './dto/establishments.js';
+import {
+  EstablishmentDTO,
+  EstablishmentPeriodDTO,
+} from './dto/establishments.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { AuthenticatedRequest } from '../auth/dto/auth.js';
 
 @UseGuards(AuthGuard)
 @Controller('establishments')
 export class EstablishmentsController {
-    constructor(private readonly establishmentsService: EstablishmentsService) { }
+  constructor(private readonly establishmentsService: EstablishmentsService) {}
 
-    @Get("")
-    async get(
-        @Req() req: AuthenticatedRequest
-    ) {
-        const userId = <number>req.user.id;
-        return await this.establishmentsService.get(userId);
-    }
+  @Get('')
+  async get(@Req() req: AuthenticatedRequest) {
+    const userId = <number>req.user.id;
+    return await this.establishmentsService.get(userId);
+  }
 
-    @Get("/info")
-    async getAllInfo(
-        @Query() period: EstablishmentPeriodDTO,
-        @Req() req: AuthenticatedRequest
-    ) {
-        const userId = <number>req.user.id;
-        return await this.establishmentsService.getAllInfo(userId, period);
-    }
+  @Get('/info')
+  async getAllInfo(
+    @Query() period: EstablishmentPeriodDTO,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const userId = <number>req.user.id;
+    return await this.establishmentsService.getAllInfo(userId, period);
+  }
 
-    @Get(":id")
-    async getById(
-        @Param('id') id: number,
-        @Req() req: AuthenticatedRequest
-    ) {
-        const userId = <number>req.user.id;
-        return await this.establishmentsService.getById(userId, id);
-    }
+  @Get('/page')
+  getPage(@Req() req: AuthenticatedRequest, @Query() query: TableQueryDTO) {
+    return this.establishmentsService.getPage(Number(req.user.id), query);
+  }
 
-    @Post()
-    async create(
-        @Req() req: AuthenticatedRequest,
-        @Body() body: EstablishmentDTO
-    ) {
-        const userId = <number>req.user.id;
-        await this.establishmentsService.create(userId, body);
-    }
+  @Get(':id')
+  async getById(@Param('id') id: number, @Req() req: AuthenticatedRequest) {
+    const userId = <number>req.user.id;
+    return await this.establishmentsService.getById(userId, id);
+  }
 
-    @Patch(":id")
-    @HttpCode(HttpStatus.OK)
-    async update(
-        @Param('id') id: number,
-        @Req() req: AuthenticatedRequest,
-        @Body() body: EstablishmentDTO
-    ) {
-        const userId = <number>req.user.id;
-        await this.establishmentsService.update(id, userId, body);
-    }
+  @Post()
+  async create(
+    @Req() req: AuthenticatedRequest,
+    @Body() body: EstablishmentDTO,
+  ) {
+    const userId = <number>req.user.id;
+    await this.establishmentsService.create(userId, body);
+  }
 
-    @Delete(":id")
-    @HttpCode(HttpStatus.OK)
-    async delete(
-        @Param('id') id: number,
-        @Req() req: AuthenticatedRequest
-    ) {
-        const userId = <number>req.user.id;
-        await this.establishmentsService.delete(id, userId);
-    }
+  @Patch(':id')
+  @HttpCode(HttpStatus.OK)
+  async update(
+    @Param('id') id: number,
+    @Req() req: AuthenticatedRequest,
+    @Body() body: EstablishmentDTO,
+  ) {
+    const userId = <number>req.user.id;
+    await this.establishmentsService.update(id, userId, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  async delete(@Param('id') id: number, @Req() req: AuthenticatedRequest) {
+    const userId = <number>req.user.id;
+    await this.establishmentsService.delete(id, userId);
+  }
 }
-

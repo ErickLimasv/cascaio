@@ -46,7 +46,7 @@ export class AuthController {
     @Post("logout")
     @HttpCode(HttpStatus.OK)
     logout(@Res({ passthrough: true }) res: Response) {
-        const { maxAge, ...clearOptions } = cookieOptions;
+        const { maxAge: _maxAge, ...clearOptions } = cookieOptions;
         res.clearCookie("access_token", clearOptions);
     }
 

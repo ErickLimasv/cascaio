@@ -1,6 +1,5 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import type { Request } from 'express';
 import { AuthenticatedRequest } from "./dto/auth.js";
 
 @Injectable()
@@ -20,14 +19,8 @@ export class AuthGuard implements CanActivate {
             });
 
             return true;
-        } catch (error) {
-            console.log(error)
+        } catch {
             throw new UnauthorizedException("Token de autenticação inválido.");
         }
-    }
-
-    private extractToken(request: Request): string | undefined {
-        const [type, token] = request.headers["authorization"]?.split(" ") ?? [];
-        return type === "Bearer" ? token : undefined;
     }
 }

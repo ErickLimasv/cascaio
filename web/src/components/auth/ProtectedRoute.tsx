@@ -1,13 +1,23 @@
+import { isAxiosError } from "axios";
 import { Navigate, Outlet } from "react-router";
 import { useUser } from "@/hooks/useUser";
 import LoadingScreen from "@/components/loading/LoadingScreen";
 
 export function ProtectedRoute() {
-  const { data, isPending } = useUser();
+  const { data, isPending, error, refetch } = useUser();
 
   if (isPending) return <LoadingScreen />;
 
+  if (!data && error && !(isAxiosError(error) && error.response?.status === 401)) {
+    return (
+      <main className="grid min-h-svh place-content-center gap-4 text-center">
+        <p role="alert">Não foi possível verificar sua sessão.</p>
+        <button className="underline" onClick={() => refetch()}>Tentar novamente</button>
+      </main>
+    );
+  }
+
   if (!data) return <Navigate to="/login" replace />;
 
-  return <Outlet />;
+  return <Outlet context={data} />;
 }

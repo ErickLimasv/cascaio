@@ -31,7 +31,7 @@ function ExpenseDistribution({ title, slices, note }: { title: string; slices: S
                     </li>
                 ))}
             </ul>
-            {note && <p className="mt-3 text-sm text-rose-300">{note}</p>}
+            {note && <p className="mt-3 text-sm text-finance-negative">{note}</p>}
         </ChartPanel>
     );
 }

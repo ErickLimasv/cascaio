@@ -1,10 +1,11 @@
 import avatar from "@/assets/avatar.svg";
-import { ChevronsUpDown, Banknote, KeyRound, UserPen } from "lucide-react";
-import { useState } from "react";
+import { ChevronsUpDown, Banknote, UserPen } from "lucide-react";
+import { lazy, Suspense, useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import SalaryDialog from "./auth/SalaryDialog";
-import ChangeNameDialog from "./auth/ChangeNameDialog";
 import LogoutButton from "./auth/LogoutButton";
+
+const SalaryDialog = lazy(() => import("./auth/SalaryDialog"));
+const ChangeNameDialog = lazy(() => import("./auth/ChangeNameDialog"));
 
 export function NavUser({ user }: { user: { name: string, email: string } }) {
     const [editingName, setEditingName] = useState(false);
@@ -30,21 +31,20 @@ export function NavUser({ user }: { user: { name: string, email: string } }) {
                         </DropdownMenuLabel>
                     </DropdownMenuGroup>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => setEditingName(true)}>
+                    <DropdownMenuItem className="capitalize" onClick={() => setEditingName(true)}>
                         <UserPen /> Mudar nome
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setEditingSalary(true)}>
+                    <DropdownMenuItem className="capitalize" onClick={() => setEditingSalary(true)}>
                         <Banknote /> Salário líquido
-                    </DropdownMenuItem>
-                    <DropdownMenuItem disabled>
-                        <KeyRound /> Redefinir senha
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <LogoutButton />
                 </DropdownMenuContent>
             </DropdownMenu>
-            {editingSalary && <SalaryDialog onClose={() => setEditingSalary(false)} />}
-            {editingName && <ChangeNameDialog name={user.name} onClose={() => setEditingName(false)} />}
+            <Suspense fallback={<span role="status">Carregando formulário…</span>}>
+                {editingSalary && <SalaryDialog onClose={() => setEditingSalary(false)} />}
+                {editingName && <ChangeNameDialog name={user.name} onClose={() => setEditingName(false)} />}
+            </Suspense>
         </>
     );
 }

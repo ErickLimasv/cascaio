@@ -1,3 +1,4 @@
+import { useComboboxAnchor } from "@/hooks/useComboboxAnchor";
 import { useId } from "react";
 import {
     Combobox,
@@ -6,7 +7,6 @@ import {
     ComboboxInput,
     ComboboxItem,
     ComboboxList,
-    useComboboxAnchor,
 } from "@/components/ui/combobox";
 
 type LedgerComboboxProps = {

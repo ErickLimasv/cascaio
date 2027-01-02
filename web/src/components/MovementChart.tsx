@@ -2,6 +2,7 @@ import { Area, Bar, CartesianGrid, ComposedChart, LabelList, ReferenceLine, XAxi
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { formatMoney } from "@/lib/formatMoney";
 import ChartPanel from "./ChartPanel";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type ChartProps = {
     title: string;
@@ -9,6 +10,8 @@ type ChartProps = {
     config: ChartConfig;
     layout?: "stacked" | "grouped" | "area" | "ranking" | "percent";
     salary?: number;
+    goal?: number;
+    headroom?: number;
     showTotals?: boolean;
     hideLegend?: boolean;
 };
@@ -17,7 +20,8 @@ function percent(value: number) {
     return value.toLocaleString("pt-BR", { style: "percent", maximumFractionDigits: 1 });
 }
 
-function MovementChart({ title, data, config, layout = "stacked", salary = 0, showTotals, hideLegend }: ChartProps) {
+function MovementChart({ title, data, config, layout = "stacked", salary = 0, goal, headroom = 500 * 100, showTotals, hideLegend }: ChartProps) {
+    const isMobile = useIsMobile();
     const horizontal = layout === "ranking";
     const relative = layout === "percent";
     const stacked = layout === "stacked" || horizontal;
@@ -27,12 +31,13 @@ function MovementChart({ title, data, config, layout = "stacked", salary = 0, sh
         return { ...row, total: values.reduce((sum, n) => sum + n, 0) };
     });
     const axis = { axisLine: false, tickLine: false, interval: 0, tickMargin: 8 };
-    const minimum = Math.max(2_000 * 100, salary);
-    const width = horizontal ? "min-w-[480px]" : showTotals ? "min-w-[1080px]" : "min-w-[660px]";
+    const minimum = Math.max(goal === undefined ? 2_000 * 100 : 0, salary);
+    const width = horizontal ? "min-w-[280px] md:min-w-[480px]" : showTotals ? "min-w-[1080px]" : "min-w-[660px]";
+    const labelLimit = isMobile ? 24 : 36;
 
     return (
         <ChartPanel title={title} empty={!rows.some(row => row.total)}>
-            {!hideLegend && (series.length > 1 || salary > 0) && (
+            {!hideLegend && (series.length > 1 || salary > 0 || (goal ?? 0) > 0) && (
                 <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     {series.map(([key, item]) => (
                         <span key={key} className={`flex items-center gap-1.5 capitalize ${horizontal ? "text-gray-300" : ""}`}>
@@ -40,23 +45,30 @@ function MovementChart({ title, data, config, layout = "stacked", salary = 0, sh
                         </span>
                     ))}
                     {salary > 0 && (
-                        <span className="flex items-center gap-1.5 text-blue-300">
+                        <span className="flex items-center gap-1.5 text-finance-reserve">
                             <i className="w-5 border-t-2 border-dashed" />
                             Salário líquido · {formatMoney(salary)}
+                        </span>
+                    )}
+                    {(goal ?? 0) > 0 && (
+                        <span className="flex items-center gap-1.5 text-finance-reserve">
+                            <i className="w-5 border-t-2 border-dashed" />
+                            Meta · {formatMoney(goal!)}
                         </span>
                     )}
                 </div>
             )}
             <div className="overflow-x-auto">
-                <ChartContainer config={config} className={`w-full ${width} ${horizontal ? "h-96" : "h-64"}`}>
+                {/* Contém o SVG durante o resize e seu arredondamento de pixels, sem remover a rolagem em telas pequenas. */}
+                <ChartContainer config={config} className={`w-full overflow-hidden ${width} ${horizontal ? "h-96" : "h-64"}`}>
                     <ComposedChart data={rows} layout={horizontal ? "vertical" : "horizontal"}
                         stackOffset={relative ? "expand" : "none"} margin={{ top: 30, right: horizontal && showTotals ? 115 : 16, left: 16, bottom: 6 }}>
                         <CartesianGrid vertical={horizontal} horizontal={!horizontal} />
                         {horizontal ? <XAxis type="number" hide /> :
                             <XAxis {...axis} tick={{ className: "fill-gray-400!" }} dataKey="label" padding={layout === "area" ? { left: 10, right: 10 } : undefined} />}
-                        {horizontal ? <YAxis {...axis} tick={{ className: "fill-gray-300! capitalize" }} type="category" width={115} dataKey="label" tickFormatter={label =>
-                            label.length > 17 ? label.slice(0, 16) + "…" : label} /> :
-                            <YAxis hide domain={relative ? [0, 1] : [0, (max: number) => Math.max(minimum, max)]} />}
+                        {horizontal ? <YAxis {...axis} tick={{ className: "fill-gray-300! capitalize", fontSize: isMobile ? 10 : 12 }} type="category" width={isMobile ? 120 : 220} dataKey="label" tickFormatter={label =>
+                            label.length > labelLimit ? label.slice(0, labelLimit - 1) + "…" : label} /> :
+                            <YAxis hide domain={relative ? [0, 1] : [0, (max: number) => Math.max(minimum, Math.max(max, goal ?? 0) + headroom)]} />}
                         <ChartTooltip cursor={{ fill: "var(--muted)", opacity: 0.4 }} content={({ active, payload, label }) => {
                             if (!active || !payload?.length) return null;
                             const total = payload[0].payload.total;
@@ -96,7 +108,8 @@ function MovementChart({ title, data, config, layout = "stacked", salary = 0, sh
                                     }} />}
                             </Bar>
                         ))}
-                        {salary > 0 && <ReferenceLine y={salary} stroke="#80b9ff" strokeDasharray="6 4" />}
+                        {salary > 0 && <ReferenceLine y={salary} stroke="var(--color-finance-reserve)" strokeDasharray="6 4" />}
+                        {(goal ?? 0) > 0 && <ReferenceLine y={goal} stroke="var(--color-finance-reserve)" strokeDasharray="6 4" />}
                     </ComposedChart>
                 </ChartContainer>
             </div>

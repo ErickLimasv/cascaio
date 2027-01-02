@@ -17,7 +17,7 @@ function Auth() {
                         <div className="flex flex-col items-start justify-between bg-[repeating-radial-gradient(ellipse_90%_150%_at_118%_105%,transparent_0_6px,#07553933_7px,transparent_8px),linear-gradient(120deg,#a0f7ce,#3fdaa2_52%,#0fa779)] p-[7%] text-[#064534]">
                             <div className="flex w-full items-center gap-1.5 text-lg font-[750] tracking-tight"><img className="w-7.5 brightness-37" src={logo} alt="" />Cascaio<Nfc className="ml-auto" /></div>
                             <i className="aspect-[1.3] w-[15%] rounded-[18%] bg-[linear-gradient(100deg,#ddc599,#fff1c3,#caa974)] inset-ring inset-ring-black/20" />
-                            <span className="text-[clamp(10px,1.2vw,16px)] font-[650] tracking-[.09em]">••••　••••　••••　{new Date().getFullYear()}</span>
+                            <span className="text-[clamp(10px,1.2vw,16px)] font-[650] tracking-[.09em]">••••&emsp;••••&emsp;••••&emsp;{new Date().getFullYear()}</span>
                         </div>
                     </div>
                     <h2 className="text-[clamp(32px,3.1vw,47px)] leading-[1.1] font-[630] tracking-tighter">Suas finanças,<br /><em className="text-[#62e0b5] not-italic">em um só lugar.</em></h2>

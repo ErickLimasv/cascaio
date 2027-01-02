@@ -26,13 +26,6 @@ export async function getEstablishmentById(id: number) {
     return data
 }
 
-export async function getEstablishmentsInfo(from: string, to: string) {
-    const { data } = await api.get<EstablishmentInfoResponse[]>("/establishments/info", {
-        params: { from: from || undefined, to: to || undefined },
-    })
-    return data
-}
-
 export async function createEstablishment(body: EstablishmentRequest) {
     const { data } = await api.post("/establishments", body)
     return data

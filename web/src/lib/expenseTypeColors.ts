@@ -1,13 +1,13 @@
 const colors: Record<string, string> = {
-    "gasto pessoal": "#f87171",
-    mercado: "#4ade80",
-    conta: "#60a5fa",
-    mensalidade: "#2dd4bf",
-    alimentação: "#fbbf24",
-    transporte: "#fb923c",
-    saúde: "#c084fc",
-    reserva: "#80b9ff",
-    outros: "#9ca3af",
+    "gasto pessoal": "var(--color-finance-negative)",
+    mercado: "var(--color-finance-positive)",
+    conta: "var(--color-finance-reserve)",
+    mensalidade: "var(--color-expense-subscription)",
+    alimentação: "var(--color-expense-food)",
+    transporte: "var(--color-expense-transport)",
+    saúde: "var(--color-expense-health)",
+    reserva: "var(--color-finance-reserve)",
+    outros: "var(--color-expense-other)",
 };
 
 export function expenseTypeColor(name: string) {

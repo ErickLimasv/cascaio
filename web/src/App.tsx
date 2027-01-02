@@ -2,12 +2,15 @@ import { lazy, Suspense } from "react";
 import NotFoundSkeleton from "./components/loading/NotFoundSkeleton";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
-import Auth from "./pages/Auth";
 import DashboardLayout from "./layout/DashboardLayout";
-import Charts from "./pages/Charts";
-import Expenses from "./pages/expense/Expenses";
-import Incomes from "./pages/income/Incomes";
-import Establishments from "./pages/establishment/Establishments";
+import LoadingScreen from "./components/loading/LoadingScreen";
+
+const Auth = lazy(() => import("./pages/Auth"));
+
+const Charts = lazy(() => import("./pages/Charts"));
+const Expenses = lazy(() => import("./pages/expense/Expenses"));
+const Incomes = lazy(() => import("./pages/income/Incomes"));
+const Establishments = lazy(() => import("./pages/establishment/Establishments"));
 
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -16,7 +19,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<Auth/>} />
+        <Route path="/login" element={<Suspense fallback={<LoadingScreen />}><Auth /></Suspense>} />
 
         <Route element={<ProtectedRoute/>}>
           <Route element={<DashboardLayout/>}>

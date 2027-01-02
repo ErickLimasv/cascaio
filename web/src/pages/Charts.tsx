@@ -40,9 +40,9 @@ function Charts() {
                         <PopoverTitle className="text-gray-400">Para que servem esses cards?</PopoverTitle>
                         <p>Esses cards ajudam você a planejar quanto gastar e quanto guardar por mês. A regra 60-30-10 divide seu salário líquido em três partes:</p>
                         <ul className="space-y-1">
-                            <li><strong className="text-emerald-300">60%</strong> - Para gastos essenciais.</li>
-                            <li><strong className="text-rose-300">30%</strong> - Para gastos não essenciais.</li>
-                            <li><strong className="text-blue-300">10%</strong> - Para guardar na reserva.</li>
+                            <li><strong className="text-finance-positive">60%</strong> - Para gastos essenciais.</li>
+                            <li><strong className="text-finance-negative">30%</strong> - Para gastos não essenciais.</li>
+                            <li><strong className="text-finance-reserve">10%</strong> - Para guardar na reserva.</li>
                         </ul>
                     </PopoverContent>
                 </Popover>

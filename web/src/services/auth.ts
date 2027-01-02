@@ -1,6 +1,6 @@
 import { api } from './api'
 
-export type SignInRquest = {
+export type SignInRequest = {
     email: string,
     password: string
 }
@@ -17,7 +17,7 @@ export type User = {
     email: string
 }
 
-export async function signIn(body: SignInRquest) {
+export async function signIn(body: SignInRequest) {
     const { data } = await api.post("/auth/signin", body)
     return data
 }
@@ -28,7 +28,7 @@ export async function signUp(body: SignUpRequest) {
 }
 
 export async function getUser() {
-    const { data } = await api.get<User>("/auth")
+    const { data } = await api.get<User>("/auth", { timeout: 30_000 })
     return data
 }
 

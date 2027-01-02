@@ -1,12 +1,12 @@
 import { expenseTypeColor } from "@/lib/expenseTypeColors";
 import { formatMoney } from "@/lib/formatMoney";
-import type { FinancialPeriod } from "@/lib/financialPeriod";
+import { budgetLimits, type FinancialPeriod } from "@/lib/financialPeriod";
 import ExpenseDistribution from "./ExpenseDistribution";
 import MovementChart from "./MovementChart";
 
-const green = "#52ddad";
-const red = "#ff8195";
-const blue = "#80b9ff";
+const green = "var(--color-finance-positive)";
+const red = "var(--color-finance-negative)";
+const blue = "var(--color-finance-reserve)";
 const classification = {
     essential: { label: "Essencial", color: green },
     optional: { label: "Não essencial", color: red },
@@ -38,12 +38,13 @@ function AnnualCharts({ annual, salary }: { annual: FinancialPeriod; salary: num
 
     return (
         <div className="grid min-w-0 grid-cols-1 gap-5">
-            <MovementChart title="Gastos por tipo" {...stackedData(types, "types")} showTotals />
+            <MovementChart title="Gastos por tipo" {...stackedData(types, "types")} />
             <MovementChart title="Essenciais × Não essenciais" data={months} config={classification} layout="percent" />
-            <MovementChart title="Contas e mensalidades" {...stackedData(bills, "bills")} showTotals hideLegend />
+            <MovementChart title="Contas e mensalidades" {...stackedData(bills, "bills")} hideLegend />
             <MovementChart title="Gastos × Ganhos" data={months} config={movements} layout="grouped" salary={salary} />
             <MovementChart title="Ganhos" data={months} config={{ income: movements.income }} layout="area" salary={salary} />
-            <MovementChart title="Reserva" data={months} config={{ reserve: { label: "Reserva", color: blue } }} layout="area" />
+            <MovementChart title="Reserva" data={months} config={{ reserve: { label: "Reserva", color: blue } }} layout="area"
+                goal={budgetLimits(salary).reserve} headroom={500 * 100} />
             <div className="grid gap-5 xl:grid-cols-3">
                 <ExpenseDistribution title="Essenciais × Não essenciais" slices={[
                     { name: "Essencial", value: annual.essential, fill: green },

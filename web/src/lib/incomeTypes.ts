@@ -5,20 +5,20 @@ export const incomeTypes = {
     SALARY: {
         label: "Salário",
         icon: BriefcaseBusiness,
-        tone: "border-teal-400/25 bg-teal-400/10 text-teal-200",
-        selectedTone: "has-checked:border-teal-300/60 has-checked:bg-teal-400/20",
+        tone: "border-table-positive/25 bg-table-positive/10 text-table-positive",
+        selectedTone: "has-checked:border-emerald-400 has-checked:inset-ring has-checked:inset-ring-emerald-400 has-checked:text-emerald-200",
     },
     EXTRA_INCOME: {
         label: "Renda extra",
         icon: HandCoins,
-        tone: "border-blue-400/25 bg-blue-400/10 text-blue-200",
-        selectedTone: "has-checked:border-blue-300/60 has-checked:bg-blue-400/20",
+        tone: "border-table-blue/25 bg-table-blue/10 text-table-blue",
+        selectedTone: "has-checked:border-blue-400 has-checked:inset-ring has-checked:inset-ring-blue-400 has-checked:text-blue-200",
     },
     OTHER: {
         label: "Outros",
         icon: Wallet,
-        tone: "border-violet-400/25 bg-violet-400/10 text-violet-200",
-        selectedTone: "has-checked:border-violet-300/60 has-checked:bg-violet-400/20",
+        tone: "border-table-purple/25 bg-table-purple/10 text-table-purple",
+        selectedTone: "has-checked:border-purple-400 has-checked:inset-ring has-checked:inset-ring-purple-400 has-checked:text-purple-200",
     },
 } satisfies Record<IncomeType, {
     label: string;

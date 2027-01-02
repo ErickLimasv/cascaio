@@ -5,6 +5,7 @@ export function useUser() {
   return useQuery({
     queryKey: ["user"],
     queryFn: getUser,
+    staleTime: 30_000,
     retry: false,
   });
 }

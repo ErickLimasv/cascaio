@@ -6,6 +6,27 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Paleta financeira compartilhada por todo o site. */
+@theme {
+    --color-table-positive: var(--color-emerald-300);
+    --color-table-negative: var(--color-rose-300);
+    --color-table-blue: var(--color-blue-300);
+    --color-table-purple: var(--color-purple-300);
+    --color-finance-positive: #22c985;
+    --color-finance-positive-card: color-mix(in oklch, var(--color-finance-positive) 80%, white);
+    --color-finance-negative: #e46772;
+    --color-finance-negative-card: color-mix(in oklch, var(--color-finance-negative) 80%, white);
+    --color-classification-essential: #a7f3d0;
+    --color-classification-non-essential: #fecdd3;
+    --color-classification-reserve: #bfdbfe;
+    --color-finance-reserve: #2885ed;
+    --color-expense-subscription: #14b8a6;
+    --color-expense-food: #f5bf24;
+    --color-expense-transport: #f58a32;
+    --color-expense-health: #a76aee;
+    --color-expense-other: #9ca3af;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'DM Sans Variable', sans-serif;

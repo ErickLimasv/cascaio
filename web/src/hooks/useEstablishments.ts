@@ -1,16 +1,6 @@
 import { addToastError } from "@/lib/addToastError";
-import { createEstablishment, deleteEstablishment, getEstablishmentById, getEstablishments, getEstablishmentsInfo, updateEstablishment, type EstablishmentRequest } from "@/services/establishments";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
-export function useEstablishmentsInfo(from: string, to: string, enabled: boolean) {
-    return useQuery({
-        queryKey: ["establishmentsInfo", from, to],
-        queryFn: () => getEstablishmentsInfo(from, to),
-        enabled,
-        placeholderData: keepPreviousData,
-        retry: false,
-    });
-}
+import { createEstablishment, deleteEstablishment, getEstablishmentById, getEstablishments, updateEstablishment, type EstablishmentRequest } from "@/services/establishments";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useEstablishments(enabled = true) {
     return useQuery({
@@ -21,10 +11,11 @@ export function useEstablishments(enabled = true) {
     });
 }
 
-export function useEstablishmentById(id: number) {
+export function useEstablishmentById(id: number, enabled = true) {
     return useQuery({
         queryKey: ["establishmentById", id],
         queryFn: () => getEstablishmentById(id),
+        enabled,
         retry: false,
     });
 }

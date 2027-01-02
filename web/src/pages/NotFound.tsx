@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/buttonVariants";
 
 function NotFound() {
     return (
@@ -14,7 +14,7 @@ function NotFound() {
                     <span className="sr-only text-lg">Erro 404. </span>Página não encontrada
                 </h1>
                 <p className="mt-3 max-w-sm text-muted-foreground">
-                    Confira o endereço ou volte ao início do Cascaio.
+                    Confira o endereço da URL ou volte para a página inicial.
                 </p>
                 <Link to="/" replace className={buttonVariants({ size: "xl", className: "mt-7" })}>
                     <ArrowLeft /> Voltar ao início

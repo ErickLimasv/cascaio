@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cascaio
+      POSTGRES_DB: cascaio
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cascaio -d cascaio"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      CORS_ORIGIN: https://cascaio.cloud
+      SECRET_KEY: ${SECRET_KEY:?}
+      DATABASE_URL: postgresql://cascaio:${DB_PASSWORD:?}@db:5432/cascaio
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificados:/data
+    depends_on:
+      - api
+volumes:
+  banco:
+  certificados:

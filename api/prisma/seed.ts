@@ -55,6 +55,7 @@ async function addExpensesType() {
 main()
     .catch((e) => {
         console.error(e);
+        process.exitCode = 1;
     })
     .finally(async () => {
         await prisma.$disconnect();

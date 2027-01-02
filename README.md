@@ -4,10 +4,6 @@ O Cascaio é um site de controle financeiro pessoal desenvolvido para a **Ativid
 
 **[Acessar o Cascaio](https://cascaio.cloud)** · [Enviar feedback pelo Google Forms](https://docs.google.com/forms/d/e/1FAIpQLSdGaNaeihHRjoWQzX9-nRqH1_Tdbng2I_PCzsxNhClyperpzg/viewform?usp=publish-editor)
 
-## Como enviar sua avaliação
-
-Clique em **Dar Feedback** no menu lateral, acima do seu perfil. O formulário abrirá em outra aba. Conte como foi usar o Cascaio e, se quiser, sugira uma melhoria. Evite incluir informações financeiras pessoais na resposta.
-
 ## Desenvolvimento local
 
 O repositório contém a API em `api/` (NestJS, Prisma e PostgreSQL) e a interface em `web/` (React e Vite). Para executar o projeto localmente, use Node.js 24, npm e Docker com o plugin Compose.

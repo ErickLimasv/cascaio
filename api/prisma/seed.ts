@@ -9,10 +9,8 @@ const expensesTypes = [
 	"Mercado",
 	"Saúde",
 	"Gasto Pessoal",
-	"Educação",
     "Conta",
     "Mensalidade",
-	"Farmácia",
 	"Outros",
     "Reserva"
 ]

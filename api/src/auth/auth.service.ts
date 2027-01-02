@@ -1,3 +1,4 @@
+import type { User } from '@prisma/client';
 import { UnauthorizedException, Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SignInDTO, SignUpDTO } from './dto/auth.js';
@@ -15,14 +16,7 @@ export class AuthService {
 
         const user = await this.prismaService.user.create({data});
 
-        const acessToken = await this.jwtService.signAsync({
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role
-        })
-
-        return { acessToken };
+        return this.startSession(user);
     }
 
     async signIn(data: SignInDTO) {
@@ -43,12 +37,16 @@ export class AuthService {
 
         if (!passwordsMatch) throw new UnauthorizedException("Email ou senha inválidos.")
 
-        const acessToken = await this.jwtService.signAsync({
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role
-        })
+        return this.startSession(user);
+    }
+
+    private async startSession(user: Pick<User, 'id' | 'name' | 'email' | 'role'>) {
+        const { id, name, email, role } = user;
+        const acessToken = await this.jwtService.signAsync({ id, name, email, role });
+
+        await this.prismaService.userAccess.create({
+            data: { userId: id },
+        });
 
         return { acessToken };
     }

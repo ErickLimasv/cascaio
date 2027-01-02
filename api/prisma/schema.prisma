@@ -36,8 +36,20 @@ model User {
   expenses       Expense[]
   incomes        Income[]
   establishments Establishment[]
+  accesses       UserAccess[]
 
   @@map("users")
+}
+
+model UserAccess {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  accessedAt DateTime @default(now()) @map("accessed_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, accessedAt])
+  @@map("user_accesses")
 }
 
 model ExpenseType {

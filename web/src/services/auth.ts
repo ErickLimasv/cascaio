@@ -38,8 +38,7 @@ export async function updateName(name: string) {
 }
 
 export async function logout() {
-    const { data } = await api.post<User>("/auth/logout")
-    return data
+    await api.post("/auth/logout", undefined, { timeout: 30_000 })
 }
 
 export async function updateSalary(netSalary: number) {

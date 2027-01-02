@@ -1,4 +1,3 @@
-import { UserRole } from '@prisma/client';
 import { Transform } from 'class-transformer';
 import { IsNumber, Min, Max, IsEmail, IsString, IsNotEmpty, Length, IsStrongPassword } from "class-validator";
 
@@ -54,12 +53,7 @@ export class UpdateNameDTO {
 }
 
 export class AuthenticatedRequest {
-    user: {
-        id: number;
-        name: string;
-        email: string;
-        role: UserRole
-    }
+    user: { id: number }
 }
 
 export class UpdateSalaryDTO {

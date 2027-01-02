@@ -1,3 +1,4 @@
+import { RecordId } from '../common/record-id.js';
 import { TableQueryDTO } from '../common/table-query.js';
 import {
   Body,
@@ -6,7 +7,6 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Param,
   Patch,
   Post,
   Query,
@@ -47,7 +47,7 @@ export class EstablishmentsController {
   }
 
   @Get(':id')
-  async getById(@Param('id') id: number, @Req() req: AuthenticatedRequest) {
+  async getById(@RecordId() id: number, @Req() req: AuthenticatedRequest) {
     const userId = <number>req.user.id;
     return await this.establishmentsService.getById(userId, id);
   }
@@ -64,7 +64,7 @@ export class EstablishmentsController {
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   async update(
-    @Param('id') id: number,
+    @RecordId() id: number,
     @Req() req: AuthenticatedRequest,
     @Body() body: EstablishmentDTO,
   ) {
@@ -74,7 +74,7 @@ export class EstablishmentsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  async delete(@Param('id') id: number, @Req() req: AuthenticatedRequest) {
+  async delete(@RecordId() id: number, @Req() req: AuthenticatedRequest) {
     const userId = <number>req.user.id;
     await this.establishmentsService.delete(id, userId);
   }

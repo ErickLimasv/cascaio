@@ -1,5 +1,4 @@
 import { useComboboxAnchor } from "@/hooks/useComboboxAnchor";
-import { expenseTypeColor } from "@/lib/expenseTypeColors";
 import FieldSkeleton from "@/components/loading/FieldSkeleton";
 import MovementDialogFooter from "@/components/MovementDialogFooter";
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
@@ -190,7 +189,6 @@ function ExpenseDialog({ children, expense, onCloseEdit }: {
                                                             <ComboboxEmpty>Nenhum item encontrado.</ComboboxEmpty>
                                                             <ComboboxList>
                                                                 {(item) => <ComboboxItem key={item.id} value={item} className={name === "establishmentId" ? "capitalize" : undefined}>
-                                                                    {name === "expenseTypeId" && <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: expenseTypeColor(item.name) }} />}
                                                                     {item.name}
                                                                 </ComboboxItem>}
                                                             </ComboboxList>

@@ -1,4 +1,5 @@
-import { Controller, Post, Body, Get, HttpStatus, HttpCode, UseGuards, Req, Delete, Param, Patch, Res } from '@nestjs/common';
+import { RecordId } from '../common/record-id.js';
+import { Controller, Post, Body, Get, HttpStatus, HttpCode, UseGuards, Req, Delete, Patch, Res } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { SignInDTO, SignUpDTO, AuthenticatedRequest, UpdateSalaryDTO, UpdateNameDTO } from './dto/auth.js';
 import { AuthGuard } from './auth.guard.js';
@@ -65,7 +66,7 @@ export class AuthController {
     @UseGuards(AuthGuard, AdminGuard)
     @Delete(":id")
     @HttpCode(HttpStatus.OK)
-    async delete(@Param('id') id: number) {
+    async delete(@RecordId() id: number) {
         await this.authService.delete(id);
     }
 }

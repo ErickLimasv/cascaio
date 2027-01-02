@@ -140,7 +140,7 @@ export class IncomesService {
       await this.establishmentExists(data.establishmentId, userId);
 
     await this.prismaService.income.update({
-      where: { id },
+      where: { id, userId },
       data: {
         description: data.description,
         amount: data.amount,

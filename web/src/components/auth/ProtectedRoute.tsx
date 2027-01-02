@@ -8,7 +8,11 @@ export function ProtectedRoute() {
 
   if (isPending) return <LoadingScreen />;
 
-  if (!data && error && !(isAxiosError(error) && error.response?.status === 401)) {
+  if (isAxiosError(error) && error.response?.status === 401) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!data && error) {
     return (
       <main className="grid min-h-svh place-content-center gap-4 text-center">
         <p role="alert">Não foi possível verificar sua sessão.</p>

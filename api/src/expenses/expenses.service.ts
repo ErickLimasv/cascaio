@@ -176,7 +176,7 @@ export class ExpensesService {
       await this.establishmentExists(data.establishmentId, userId);
 
     await this.prismaService.expense.update({
-      where: { id },
+      where: { id, userId },
       data: {
         description: data.description,
         amount: data.amount,

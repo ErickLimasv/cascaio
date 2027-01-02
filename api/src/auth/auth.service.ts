@@ -22,13 +22,7 @@ export class AuthService {
     async signIn(data: SignInDTO) {
         const user = await this.prismaService.user.findUnique({
             where: { email: data.email },
-            select: { 
-                id: true, 
-                name: true,
-                email: true, 
-                password: true,
-                role: true
-            }
+            select: { id: true, password: true }
         });
 
         if (!user) throw new UnauthorizedException("Email ou senha inválidos.")
@@ -40,9 +34,9 @@ export class AuthService {
         return this.startSession(user);
     }
 
-    private async startSession(user: Pick<User, 'id' | 'name' | 'email' | 'role'>) {
-        const { id, name, email, role } = user;
-        const acessToken = await this.jwtService.signAsync({ id, name, email, role });
+    private async startSession(user: Pick<User, 'id'>) {
+        const { id } = user;
+        const acessToken = await this.jwtService.signAsync({ id });
 
         await this.prismaService.userAccess.create({
             data: { userId: id },

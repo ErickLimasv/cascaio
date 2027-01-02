@@ -32,7 +32,7 @@ function EstablishmentDialog({ establishment, onClose }: { establishment?: Estab
 
     return (
         <Dialog open onOpenChange={(open) => { if (!open && !isPending) onClose(); }}>
-            <DialogContent showCloseButton={!isPending}>
+            <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto" showCloseButton={!isPending}>
                 <DialogHeader>
                     <DialogTitle>{establishment ? "Editar estabelecimento" : "Adicionar estabelecimento"}</DialogTitle>
                 </DialogHeader>

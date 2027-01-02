@@ -1,20 +1,14 @@
-import { addToastError } from "@/lib/addToastError";
+import { useMutation } from "@tanstack/react-query";
 import { signUp } from "@/services/auth";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { addToastError } from "@/lib/addToastError";
+import { useSessionChange } from "./useSessionChange";
 
 export function useSignUp() {
-    const navigate = useNavigate()
-    const queryClient = useQueryClient()
+    const onSuccess = useSessionChange("/");
 
     return useMutation({
         mutationFn: signUp,
-        onSuccess: () => {
-            queryClient.removeQueries({ queryKey: ["user"] })
-            navigate("/", { replace: true })
-        },
-        onError: (error) => {
-            addToastError(error)
-        },
-    })
+        onSuccess,
+        onError: addToastError,
+    });
 }

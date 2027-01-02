@@ -12,7 +12,11 @@ function ComparisonCard({ title, current, previous }: ComparisonCardProps) {
     const difference = current - previous;
     const sign = difference > 0 ? "+" : "";
     const favorable = title === "Ganhos" ? difference > 0 : difference < 0;
-    const color = difference === 0 ? "text-muted-foreground" : favorable ? "text-finance-positive-card" : "text-finance-negative-card";
+    const color = difference === 0
+        ? current === 0
+            ? "text-muted-foreground"
+            : title === "Ganhos" ? "text-finance-positive-card" : "text-finance-negative-card"
+        : favorable ? "text-finance-positive-card" : "text-finance-negative-card";
     const TrendIcon = difference === 0 ? Minus : difference > 0 ? TrendingUp : TrendingDown;
 
     return (

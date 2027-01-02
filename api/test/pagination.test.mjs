@@ -9,7 +9,7 @@ import { IncomesService } from '../dist/incomes/incomes.service.js';
 import { EstablishmentsService } from '../dist/establishments/establishments.service.js';
 
 for (const [Service, model] of [[ExpensesService,'expense'],[IncomesService,'income']]) {
- test(model + ': fetches only the requested page with user scope and global filters',async () => {
+ await test(model + ': fetches only the requested page with user scope and global filters',async () => {
   const calls = {};
   const prisma = {
    [model]: { count:async args => {calls.count=args;return 25;}, findMany:async args => {calls.rows=args;return [{id:11}];} },
@@ -25,18 +25,18 @@ for (const [Service, model] of [[ExpensesService,'expense'],[IncomesService,'inc
   assert.equal(calls.options.where.userId,7);
   assert.equal(result.page,2);assert.equal(result.pages,3);assert.equal(result.total,25);
  });
- test(model + ': clamps an emptied last page after deletion',async () => {
+ await test(model + ': clamps an emptied last page after deletion',async () => {
   let offset;
   const prisma = {[model]:{count:async()=>10,findMany:async args=>{offset=args.skip;return [];}},establishment:{findMany:async()=>[]}};
   const result = await new Service(prisma).getPage(7,Object.assign(new TableQueryDTO(),{page:2}));
   assert.equal(result.page,1);assert.equal(offset,0);
  });
- test(model + ': rejects inverted dates before querying',async () => {
+ await test(model + ': rejects inverted dates before querying',async () => {
   await assert.rejects(new Service({}).getPage(7,Object.assign(new TableQueryDTO(),{from:'2027-02-01',to:'2027-01-01'})),/Período inválido/);
  });
 }
 
-test('pagination validates and converts HTTP query parameters',async () => {
+await test('pagination validates and converts HTTP query parameters',async () => {
  const q = plainToInstance(TableQueryDTO,{page:'2',pageSize:'10'});
  assert.equal(q.page,2);assert.equal((await validate(q)).length,0);
  for(const invalid of [{page:'0'},{page:'NaN'},{pageSize:'101'},{pageSize:'-1'},{sort:'invalid'},{from:'2027-02-30'},{establishment:'1 OR 1=1'}]) {
@@ -45,7 +45,7 @@ test('pagination validates and converts HTTP query parameters',async () => {
  assert.deepEqual(pageInfo(0,new TableQueryDTO()),{total:0,pages:1,page:1,pageSize:10});
 });
 
-test('establishments uses parameterized SQL, period totals and LIMIT/OFFSET',async () => {
+await test('establishments uses parameterized SQL, period totals and LIMIT/OFFSET',async () => {
  const calls=[];
  const prisma={$queryRaw:async sql=>{calls.push(sql);return calls.length===1?[{total:25n}]:[{id:3,name:'Loja',totalExpenses:'20.50',totalIncomes:'5'}];}};
  const query=Object.assign(new TableQueryDTO(),{page:2,search:"Loja'",sort:'largest-expense',from:'2027-01-01',to:'2027-01-31'});

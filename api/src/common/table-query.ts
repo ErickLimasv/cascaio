@@ -44,13 +44,15 @@ export class TableQueryDTO extends EstablishmentPeriodDTO {
   @IsOptional()
   @IsIn(['ESSENTIAL', 'NON_ESSENTIAL', 'RESERVE'])
   classification?: 'ESSENTIAL' | 'NON_ESSENTIAL' | 'RESERVE';
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) expenseType?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(2147483647) expenseType?: number;
   @IsOptional() @IsIn(['SALARY', 'EXTRA_INCOME', 'OTHER']) incomeType?:
     'SALARY' | 'EXTRA_INCOME' | 'OTHER';
 }
 export function movementWhere(userId: number, q: TableQueryDTO) {
   if (q.from && q.to && q.from > q.to)
     throw new BadRequestException('Período inválido.');
+  if (q.establishment && Number(q.establishment) > 2147483647)
+    throw new BadRequestException('Estabelecimento inválido.');
   return {
     userId,
     date: {

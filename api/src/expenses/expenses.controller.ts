@@ -1,3 +1,4 @@
+import { RecordId } from '../common/record-id.js';
 import { TableQueryDTO } from '../common/table-query.js';
 import { Query } from '@nestjs/common';
 import {
@@ -7,8 +8,6 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Param,
-  ParseIntPipe,
   Patch,
   Post,
   Req,
@@ -49,7 +48,7 @@ export class ExpensesController {
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @RecordId() id: number,
     @Req() req: AuthenticatedRequest,
     @Body() body: UpdateExpenseDTO,
   ) {
@@ -59,7 +58,7 @@ export class ExpensesController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  async delete(@Param('id') id: number, @Req() req: AuthenticatedRequest) {
+  async delete(@RecordId() id: number, @Req() req: AuthenticatedRequest) {
     const userId = <number>req.user.id;
     await this.expensesService.delete(id, userId);
   }

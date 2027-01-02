@@ -1,20 +1,43 @@
 import avatar from "@/assets/avatar.svg";
-import { ChevronsUpDown, Banknote, UserPen } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { ChevronsUpDown, Banknote, LogOut, UserPen } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuGroup, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import LogoutButton from "./auth/LogoutButton";
-
-const SalaryDialog = lazy(() => import("./auth/SalaryDialog"));
-const ChangeNameDialog = lazy(() => import("./auth/ChangeNameDialog"));
+import { Spinner } from "@/components/ui/spinner";
+import { useLogout } from "@/hooks/useLogout";
+import { toast } from "@/lib/toast";
 
 export function NavUser({ user }: { user: { name: string, email: string } }) {
-    const [editingName, setEditingName] = useState(false);
-    const [editingSalary, setEditingSalary] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [loading, setLoading] = useState<"name" | "salary" | null>(null);
+    const [dialog, setDialog] = useState<ReactNode>(null);
+    const { mutate: logout, isPending: signingOut } = useLogout();
+    const busy = loading !== null || signingOut;
+
+    async function openEditor(field: "name" | "salary") {
+        if (busy) return;
+        setLoading(field);
+        const onClose = () => setDialog(null);
+        try {
+            if (field === "name") {
+                const { default: ChangeNameDialog } = await import("./auth/ChangeNameDialog");
+                setDialog(<ChangeNameDialog name={user.name} onClose={onClose} />);
+            } else {
+                const { default: SalaryDialog } = await import("./auth/SalaryDialog");
+                setDialog(<SalaryDialog onClose={onClose} />);
+            }
+            setMenuOpen(false);
+        } catch {
+            toast.add({ type: "error", description: "Não foi possível carregar o formulário. Tente novamente." });
+        } finally {
+            setLoading(null);
+        }
+    }
+
     const firstName = user.name.trim().split(/\s+/)[0];
 
     return (
         <>
-            <DropdownMenu>
+            <DropdownMenu open={menuOpen} onOpenChange={(open) => { if (!busy) setMenuOpen(open); }}>
                 <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-xl p-2.5 text-sm hover:bg-muted aria-expanded:bg-muted [&_img]:shrink-0 [&_img]:rounded-full [&_svg]:shrink-0 [&_svg]:text-muted-foreground" aria-label={`Conta de ${user.name}`}>
                     <img src={avatar} alt="" width="36" height="36" />
                     <strong className="min-w-0 flex-1 truncate text-left capitalize">{firstName}</strong>
@@ -31,20 +54,37 @@ export function NavUser({ user }: { user: { name: string, email: string } }) {
                         </DropdownMenuLabel>
                     </DropdownMenuGroup>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem className="capitalize" onClick={() => setEditingName(true)}>
-                        <UserPen /> Mudar nome
+                    <DropdownMenuItem
+                        className="capitalize"
+                        closeOnClick={false}
+                        disabled={busy}
+                        aria-busy={loading === "name"}
+                        onClick={() => openEditor("name")}
+                    >
+                        {loading === "name" ? <><Spinner aria-hidden="true" /> Carregando…</> : <><UserPen /> Mudar nome</>}
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="capitalize" onClick={() => setEditingSalary(true)}>
-                        <Banknote /> Salário líquido
+                    <DropdownMenuItem
+                        className="capitalize"
+                        closeOnClick={false}
+                        disabled={busy}
+                        aria-busy={loading === "salary"}
+                        onClick={() => openEditor("salary")}
+                    >
+                        {loading === "salary" ? <><Spinner aria-hidden="true" /> Carregando…</> : <><Banknote /> Salário líquido</>}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <LogoutButton />
+                    <DropdownMenuItem
+                        variant="destructive"
+                        closeOnClick={false}
+                        disabled={busy}
+                        aria-busy={signingOut}
+                        onClick={() => logout()}
+                    >
+                        {signingOut ? <><Spinner aria-hidden="true" /> Saindo…</> : <><LogOut /> Sair</>}
+                    </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
-            <Suspense fallback={<span role="status">Carregando formulário…</span>}>
-                {editingSalary && <SalaryDialog onClose={() => setEditingSalary(false)} />}
-                {editingName && <ChangeNameDialog name={user.name} onClose={() => setEditingName(false)} />}
-            </Suspense>
+            {dialog}
         </>
     );
 }

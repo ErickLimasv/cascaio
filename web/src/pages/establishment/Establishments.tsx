@@ -1,6 +1,7 @@
 import { useTablePage } from "@/hooks/useTablePage";
 import type { EstablishmentInfoResponse } from "@/services/establishments";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -48,6 +49,7 @@ function Establishments() {
     );
     const navigate = useNavigate();
     const adding = useMatch("/estabelecimentos/adicionar");
+    const closeDialog = () => navigate("/estabelecimentos", { replace: true });
     const { id } = useParams();
 
     const [search, setSearch] = useState("");
@@ -61,7 +63,7 @@ function Establishments() {
     const { data, isPending, isPlaceholderData, isError, isFetching, refetch } =
         query;
     const establishments = data?.items ?? [];
-    const { data: editing } = useEstablishmentById(Number(id), !!id);
+    const { data: editing, isError: editFailed } = useEstablishmentById(Number(id), !!id);
     if (isPending && !from && !to)
         return <LedgerSkeleton title="Estabelecimentos" />;
 
@@ -77,6 +79,14 @@ function Establishments() {
 
     return (
         <>
+            {id && editFailed && (
+                <div role="alert" className="mb-4 flex items-center gap-3">
+                    Não foi possível abrir o estabelecimento.
+                    <Button variant="outline" onClick={() => navigate("/estabelecimentos", { replace: true })}>
+                        Voltar à lista
+                    </Button>
+                </div>
+            )}
             <TableViewLayout
                 condition={
                     establishments.length > 0 ||
@@ -160,12 +170,22 @@ function Establishments() {
                 emptyStateTitle="Nenhum estabelecimento por aqui ainda..."
                 emptyStateDescription="Inclua os estabelecimentos que você mais compra ou recebe dinheiro para ter um controle melhor das finanças."
                 addAction={
-                    <Button
-                        size="xl"
-                        onClick={() => navigate("/estabelecimentos/adicionar")}
+                    <Suspense
+                        key={adding ? "adding" : "idle"}
+                        fallback={
+                            <Button size="xl" disabled aria-busy="true">
+                                <Spinner aria-hidden="true" /> Carregando…
+                            </Button>
+                        }
                     >
-                        <Plus /> Adicionar estabelecimento
-                    </Button>
+                        <Button
+                            size="xl"
+                            onClick={() => navigate("/estabelecimentos/adicionar")}
+                        >
+                            <Plus /> Adicionar estabelecimento
+                        </Button>
+                        {adding && <EstablishmentDialog onClose={closeDialog} />}
+                    </Suspense>
                 }
             >
                 {(items) => (
@@ -263,13 +283,11 @@ function Establishments() {
                     </Table>
                 )}
             </TableViewLayout>
-            {(adding || editing) && (
+            {editing && !editFailed && (
                 <Suspense fallback={<p role="status">Carregando formulário…</p>}>
                     <EstablishmentDialog
                         establishment={editing}
-                        onClose={() =>
-                            navigate("/estabelecimentos", { replace: true })
-                        }
+                        onClose={closeDialog}
                     />
                 </Suspense>
             )}

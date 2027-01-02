@@ -12,10 +12,10 @@ function DeleteDialog({ title, description, isPending, onClose, onConfirm }: {
 }) {
     return (
         <Dialog open onOpenChange={(open) => { if (!open && !isPending) onClose(); }}>
-            <DialogContent showCloseButton={!isPending}>
+            <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto" showCloseButton={!isPending}>
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
-                    <DialogDescription className="break-words">{description}</DialogDescription>
+                    <DialogDescription className="wrap-anywhere">{description}</DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                     <DialogClose render={<Button variant="outline" disabled={isPending} />}>

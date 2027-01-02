@@ -1,6 +1,5 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import { AuthenticatedRequest } from "./dto/auth.js";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -14,10 +13,13 @@ export class AuthGuard implements CanActivate {
         if (!token) throw new UnauthorizedException("Token de autenticação não encontrado.")
 
         try {
-            request.user = await this.jwtService.verifyAsync<AuthenticatedRequest>(token, {
-               secret: process.env.JWT_SECRET 
+            const { id } = await this.jwtService.verifyAsync<{ id: number }>(token, {
+                algorithms: ['HS256'],
             });
-
+            if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+                throw new UnauthorizedException();
+            }
+            request.user = { id };
             return true;
         } catch {
             throw new UnauthorizedException("Token de autenticação inválido.");
